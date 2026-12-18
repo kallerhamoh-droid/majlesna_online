@@ -79,6 +79,12 @@
     .chosen-pill { background: rgba(16, 185, 129, 0.16); border: 1px solid #10b981; color: #6ee7b7; border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 900; }
     .rules-box { text-align: right; background: #020617; border: 1px solid #1e293b; border-radius: 16px; padding: 12px 14px; font-size: 12px; color: #cbd5e1; line-height: 1.75; }
 
+    .podium-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .podium-card { background: #020617; border: 1px solid #334155; border-radius: 18px; padding: 14px; font-weight: 900; }
+    .podium-card.rank-1 { border-color: #fbbf24; background: rgba(245, 158, 11, 0.14); }
+    .podium-card.rank-2 { border-color: #cbd5e1; background: rgba(148, 163, 184, 0.12); }
+    .podium-card.rank-3 { border-color: #d97706; background: rgba(180, 83, 9, 0.14); }
+
     .marble-glow { filter: drop-shadow(0 0 8px #fbbf24); }
     .toast { display: none; position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 9999; max-width: 92vw; background: #0f172a; border: 2px solid #fbbf24; color: #fde68a; padding: 10px 18px; border-radius: 16px; font-size: 13px; font-weight: 900; }
     .toast.show { display: block; }
@@ -128,6 +134,15 @@
         </div>
         <button id="copyCodeBtn" class="btn btn-gold" type="button" style="width:auto;">📋 نسخ الكود</button>
       </div>
+
+      <div id="jackTeamModeBox" class="hidden" style="margin-top:14px;background:#020617;border:1px solid #334155;border-radius:16px;padding:12px;">
+        <div style="font-size:12px;color:#fcd34d;font-weight:900;margin-bottom:8px;">♟️ نظام اللعب في جوكارو</div>
+        <div class="row2">
+          <button id="modeSoloBtn" class="btn btn-gold" type="button">فردي</button>
+          <button id="modeTeamsBtn" class="btn btn-dark" type="button">فرق (2 ضد 2)</button>
+        </div>
+      </div>
+
       <div style="margin-top:14px;">
         <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:8px;">
           <span>👥 اللاعبون المنضمون</span>
@@ -172,17 +187,10 @@
       <h3 style="margin:0;color:#fcd34d;">📜 قوانين الجوكارو</h3>
       <div class="rules-box">
         • <b>التوزيع:</b> أول صكة <b>5 أوراق</b>، ومن بعدها <b>4 أوراق</b>. لكل لاعب <b>4 كور</b> تبدأ في قاعدته.<br>
-        • <b>حماية القاعدة:</b> الكورة المزروعة عند قاعدتها محمية من الأكل والتعدي (إلا لو قرر صاحبها يحركها)، وممنوع تحريكها بـ <b>5</b> أو تبديلها بـ <b>J الأسود</b>.<br>
-        • <b>حرق الورق:</b> إذا ما عندك كورة تنزلها تحرق ورقة، إلا لو عندك ورقة تقدر تستخدمها على الخصم (مثل <b>5</b> أو <b>10</b> أو <b>Q الحمراء</b>).<br>
-        • <b>الأكل:</b> لازم نفس المسافة بالضبط لتأكل كورة الخصم، إلا <b>الشايب (K)</b> لو مشى 13 ياكل كل اللي في طريقه.<br>
-        • <b>الآكة (A):</b> تزرع كورة أو تمشي خطوة.<br>
-        • <b>4:</b> ترجع 4 خطوات.<br>
-        • <b>5:</b> تمشيك 5 أو تمشي أي شخص 5 (ممنوع على المحمي في قاعدته).<br>
-        • <b>7:</b> تقسم 7 خطوات بين كورك.<br>
-        • <b>10:</b> تمشيك 10 أو تخلي اللي على يمينك يحرق ورقة.<br>
-        • <b>J أسود:</b> تبديل كورَتك أنت مع أي كورة على المسار (غير محمية) | <b>J أحمر:</b> 11 خطوة.<br>
-        • <b>Q سوداء:</b> 12 خطوة | <b>Q حمراء:</b> تحرق ورقة من اللي على يمينك من اختيارك <b>بدون ما تشوفها</b>.<br>
-        • <b>K (الشايب):</b> تزرع كورة أو تمشي 13 وتأكل كل اللي في طريقك.
+        • <b>قفل إنزال الكرات:</b> ممنوع إنزال/زراعة كورة جديدة من الحجر إلا بعد تحريك الكورة اللي نزلتها على القاعدة أول.<br>
+        • <b>حماية القاعدة:</b> الكورة المزروعة عند قاعدتها محمية من الأكل والتعدي، وممنوع تحريكها بـ <b>5</b> أو تبديلها بـ <b>J الأسود</b>.<br>
+        • <b>الفرق (2 ضد 2):</b> في وضع الفرق تُجمع نقاط/نتائج الفريقين تلقائياً.<br>
+        • <b>الآكة (A) و الشايب (K):</b> تزرع كورة (إذا ما عندك كورة واقفة على القاعدة) أو تمشي كورة.
       </div>
       <button id="closeJackRulesBtn" class="btn btn-gold" type="button">فهمت 👍</button>
     </div>
@@ -191,12 +199,13 @@
   <script type="module">
     const NIGHT_ORDER = ["mafia", "doctor", "elder"];
     const TRACK_LEN = 72;
+    const HAIB_MAX_ROUNDS = 10;
     const GAMES = [
       { id: "mafia", icon: "🔪", title: "مافيا", desc: "تصويت بالدور، فحص الشايب بصفحة كاملة، منع قتل النفس، وشروط فوز فورية." },
-      { id: "haib", icon: "✍️", title: "إنسان حيوان جماد نبات بلاد", desc: "5 خانات كاملة على مدار 10 جولات بحروف عربية غير مكررة ونقاط تراكمية." },
+      { id: "haib", icon: "✍️", title: "إنسان حيوان جماد نبات بلاد", desc: "5 خانات كاملة على مدار 10 جولات مع منصة ترتيب الأول والثاني والثالث في النهاية." },
       { id: "autobees", icon: "🚌", title: "أتوبيس كومبليت", desc: "أسئلة دينية وثقافية ومنوعة كثيرة، بطاقات رهان [1..10]، ومؤقت 60 ثانية." },
       { id: "salfah", icon: "🤫", title: "برا السالفة", desc: "أقسام متجددة، أسئلة بين اللاعبين، تصويت، وتخمين السالفة من 8 خيارات." },
-      { id: "jackaroo", icon: "♟️", title: "جوكارو", desc: "طاولة 4P الكبيرة (72 خانة) مع حركة متدرجة خطوة بخطوة، مربعات القاعدة، وأعمدة مستقيمة." },
+      { id: "jackaroo", icon: "♟️", title: "جوكارو", desc: "فردي أو فرق (2 ضد 2)، قفل إنزال الكرات حتى تحريك كورة القاعدة، وطاولة 72 خانة." },
       { id: "bingo", icon: "🔢", title: "بنقو", desc: "شبكة 5×5 تفاعلية بأرقام عشوائية مع كشف الفوز التلقائي." }
     ];
 
@@ -250,7 +259,7 @@
       if (!card) return "";
       const isRed = card.s === "♥" || card.s === "♦";
       const map = {
-        A: "الآكة (A): تزرع كورة في قاعدتك أو تمشي كورة خطوة.",
+        A: "الآكة (A): تزرع كورة في قاعدتك (بشرط تحريك كورة القاعدة أولاً) أو تمشي كورة خطوة.",
         "2": "ورقة 2: تمشي كورة خطوتين.",
         "3": "ورقة 3: تمشي كورة 3 خطوات.",
         "4": "ورقة 4: ترجع كورة 4 خطوات للخلف.",
@@ -265,6 +274,26 @@
         K: "الشايب (K): تزرع كورة أو تمشي 13 خطوة وتأكل كل اللي في طريقك."
       };
       return map[card.r] || "";
+    }
+
+    function renderPodiumHTML(entries) {
+      const sorted = [...entries].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const medals = ["🥇 الأول", "🥈 الثاني", "🥉 الثالث"];
+      const top3 = sorted.slice(0, 3);
+      return `
+        <div class="podium-box">
+          ${top3.map((item, idx) => `
+            <div class="podium-card rank-${idx + 1}">
+              <div style="font-size:15px;color:#fcd34d;">${medals[idx]}</div>
+              <div style="font-size:18px;margin-top:4px;">${item.name}</div>
+              <div style="font-size:13px;color:#34d399;margin-top:4px;">${item.score || 0} نقطة</div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="stack">
+          ${sorted.map((item, idx) => `<div style="display:flex;justify-content:space-between;background:#020617;border:1px solid #1e293b;border-radius:12px;padding:8px 12px;font-weight:800;"><span>#${idx + 1} ${item.name}</span><span style="color:#fcd34d;">${item.score || 0} نقطة</span></div>`).join("")}
+        </div>
+      `;
     }
 
     const vibrateTurn = () => { try { navigator.vibrate?.([320, 120, 320, 120, 260]); } catch {} };
@@ -393,18 +422,22 @@
       });
     }
 
-    function initState(game, playersObj) {
+    function initState(game, playersObj, teamMode = "solo") {
       const pids = Object.keys(playersObj || {});
-      if (game === "haib") return { round: 1, letter: pick(LETTERS) };
+      if (game === "haib") return { round: 1, maxRounds: HAIB_MAX_ROUNDS, letter: pick(LETTERS), finished: false };
       if (game === "autobees") return { round: 1, question: pick(AUTOBEES_Q) };
       if (game === "salfah") {
         const cat = pick(SALFAH_CATS);
         return { category: cat.name, word: pick(cat.words), options: cat.words, outlawId: pick(pids) || myPlayerId, stage: "ask", askIdx: 0, votes: {}, expelledId: null, guessResult: "" };
       }
       if (game === "jackaroo") {
-        const posMap = {};
-        pids.forEach((p, i) => { posMap[p] = (i * 18) % TRACK_LEN; });
-        return { posMap };
+        const posMap = {}, baseLock = {}, teams = {};
+        pids.forEach((p, i) => {
+          posMap[p] = (i * 18) % TRACK_LEN;
+          baseLock[p] = true;
+          teams[p] = teamMode === "teams" ? (i % 2 === 0 ? "فريق أ" : "فريق ب") : "فردي";
+        });
+        return { posMap, baseLock, teamMode, teams };
       }
       if (game === "bingo") return { currentNumber: null };
       return null;
@@ -417,7 +450,7 @@
       await fb.set(fb.ref(fb.db, `rooms/${code}`), {
         code, game: gameId, hostId: myPlayerId, status: "waiting", phase: "reveal",
         activeNightRole: "", turnCounter: 1, mafiaTarget: null, doctorSave: null,
-        suicidePendingId: null, dayAnnouncement: "", gameOver: null, gameState: null,
+        suicidePendingId: null, dayAnnouncement: "", gameOver: null, teamMode: "solo", gameState: null,
         players: { [myPlayerId]: { name: state.myName, role: "", alive: true, score: 0 } }
       });
       subscribeRoom(code);
@@ -459,8 +492,20 @@
       document.getElementById("setupRoomCode").textContent = room.code;
       const entries = Object.entries(room.players || {});
       document.getElementById("setupPlayerCount").textContent = String(entries.length);
-      document.getElementById("setupPlayersList").innerHTML = entries.map(([pid, p], i) => `<div style="display:flex;justify-content:space-between;background:#020617;border:1px solid #1e293b;border-radius:12px;padding:10px 12px;font-weight:800;"><span>${i + 1}. ${p.name}${pid === myPlayerId ? " (أنت)" : ""}</span>${pid === room.hostId ? '<span class="badge ok">الهوست</span>' : ""}</div>`).join("");
       const isHost = room.hostId === myPlayerId;
+      const teamBox = document.getElementById("jackTeamModeBox");
+      teamBox.classList.toggle("hidden", room.game !== "jackaroo");
+      if (room.game === "jackaroo") {
+        const mode = room.teamMode || "solo";
+        document.getElementById("modeSoloBtn").className = `btn ${mode === "solo" ? "btn-gold" : "btn-dark"}`;
+        document.getElementById("modeTeamsBtn").className = `btn ${mode === "teams" ? "btn-gold" : "btn-dark"}`;
+        document.getElementById("modeSoloBtn").onclick = () => isHost && fb.update(fb.ref(fb.db, `rooms/${room.code}`), { teamMode: "solo" });
+        document.getElementById("modeTeamsBtn").onclick = () => isHost && fb.update(fb.ref(fb.db, `rooms/${room.code}`), { teamMode: "teams" });
+      }
+      document.getElementById("setupPlayersList").innerHTML = entries.map(([pid, p], i) => {
+        const teamTag = room.game === "jackaroo" && room.teamMode === "teams" ? ` · ${i % 2 === 0 ? "فريق أ" : "فريق ب"}` : "";
+        return `<div style="display:flex;justify-content:space-between;background:#020617;border:1px solid #1e293b;border-radius:12px;padding:10px 12px;font-weight:800;"><span>${i + 1}. ${p.name}${pid === myPlayerId ? " (أنت)" : ""}${teamTag}</span>${pid === room.hostId ? '<span class="badge ok">الهوست</span>' : ""}</div>`;
+      }).join("");
       document.getElementById("startOnlineGameBtn").classList.toggle("hidden", !isHost);
       document.getElementById("waitingForHostText").classList.toggle("hidden", isHost);
     }
@@ -497,7 +542,7 @@
       const players = room.players || {};
       const myScore = players[myPlayerId]?.score || 0;
       const isHost = room.hostId === myPlayerId;
-      const gs = room.gameState || initState(room.game, players);
+      const gs = room.gameState || initState(room.game, players, room.teamMode);
 
       if (room.game === "mafia") {
         const me = players[myPlayerId] || { role: "civilian", alive: true };
@@ -598,10 +643,43 @@
 
       if (room.game === "jackaroo") {
         const pos = (gs.posMap && gs.posMap[myPlayerId]) || 0;
-        document.getElementById("focusBadge").textContent = `خانة ${pos}/${TRACK_LEN}`;
-        const demoPlayers = [{ name: "أنت", color: "#3b82f6", label: "ز", marbles: [{ pos, protected: true }, { pos: null }, { pos: null }, { pos: null }] }];
-        body.innerHTML = `<div class="center-card">${renderJackWoodSVG(demoPlayers)}<button id="jMove" class="btn btn-emerald">+3 خطوات</button><button id="jRulesOpen" class="btn btn-dark">📜 القوانين</button></div>`;
-        document.getElementById("jMove").onclick = () => fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState/posMap`), { [myPlayerId]: (pos + 3) % TRACK_LEN });
+        const lockedOnBase = Boolean(gs.baseLock && gs.baseLock[myPlayerId]);
+        const myTeam = (gs.teams && gs.teams[myPlayerId]) || "فردي";
+        const modeLabel = gs.teamMode === "teams" ? `فرق (${myTeam})` : "فردي";
+        document.getElementById("focusBadge").textContent = `${modeLabel} | خانة ${pos}/${TRACK_LEN}`;
+
+        const teamTotals = {};
+        if (gs.teamMode === "teams") {
+          Object.entries(players).forEach(([pid, p]) => {
+            const t = (gs.teams && gs.teams[pid]) || "فريق أ";
+            teamTotals[t] = (teamTotals[t] || 0) + (p.score || 0);
+          });
+        }
+
+        const demoPlayers = [{ name: "أنت", color: "#3b82f6", label: "ز", marbles: [{ pos, protected: lockedOnBase }, { pos: null }, { pos: null }, { pos: null }] }];
+        body.innerHTML = `
+          <div class="center-card">
+            ${gs.teamMode === "teams" ? `<div class="row2">${Object.entries(teamTotals).map(([t, sc]) => `<div class="chosen-pill">${t}: ${sc} نقطة</div>`).join("")}</div>` : ""}
+            ${renderJackWoodSVG(demoPlayers)}
+            <div class="card-desc-box">${lockedOnBase ? "🔒 كورتك واقفة على القاعدة — حرّكها أولاً قبل إنزال كورة جديدة." : "✅ حرّكت كورة القاعدة — تقدر تنزل كورة جديدة أو تكمل حركة."}</div>
+            <div class="row2">
+              <button id="jMove" class="btn btn-emerald" type="button">+3 خطوات (تحريك القاعدة)</button>
+              <button id="jDrop" class="btn btn-gold" type="button">🌱 إنزال كورة جديدة</button>
+            </div>
+            <button id="jRulesOpen" class="btn btn-dark" type="button">📜 القوانين</button>
+          </div>
+        `;
+        document.getElementById("jMove").onclick = async () => {
+          const nextPos = (pos + 3) % TRACK_LEN;
+          await fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState/posMap`), { [myPlayerId]: nextPos });
+          await fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState/baseLock`), { [myPlayerId]: false });
+          await fb.update(fb.ref(fb.db, `rooms/${room.code}/players/${myPlayerId}`), { score: myScore + 3 });
+        };
+        document.getElementById("jDrop").onclick = async () => {
+          if (lockedOnBase) return toast("حرّك الكورة اللي على القاعدة أول!");
+          await fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState/baseLock`), { [myPlayerId]: true });
+          toast("تم إنزال كورة جديدة على القاعدة");
+        };
         document.getElementById("jRulesOpen").onclick = () => document.getElementById("jackRulesModal").classList.add("open");
         return;
       }
@@ -631,10 +709,25 @@
       }
 
       if (room.game === "haib") {
-        document.getElementById("focusBadge").textContent = `جولة ${gs.round}/10 | نقاطك: ${myScore}`;
-        body.innerHTML = `<div class="center-card"><div style="font-size:32px;font-weight:900;color:#fcd34d;">حرف: ${gs.letter}</div><div class="row5"><input id="h1" class="inp" placeholder="إنسان"/><input id="h2" class="inp" placeholder="حيوان"/><input id="h3" class="inp" placeholder="جماد"/><input id="h4" class="inp" placeholder="نبات"/><input id="h5" class="inp" placeholder="بلاد"/></div><button id="hSend" class="btn btn-emerald">إرسال</button>${isHost ? `<button id="hNext" class="btn btn-gold">الجولة التالية</button>` : ""}</div>`;
+        const round = gs.round || 1;
+        document.getElementById("focusBadge").textContent = `جولة ${round}/${HAIB_MAX_ROUNDS} | نقاطك: ${myScore}`;
+        if (gs.finished) {
+          const list = Object.values(players);
+          body.innerHTML = `<div class="center-card"><div class="badge ok">انتهت الجولات الـ 10</div><h2 style="margin:0;color:#fcd34d;">🏆 الترتيب النهائي</h2>${renderPodiumHTML(list)}${isHost ? `<button id="hRestartOn" class="btn btn-emerald" type="button">جولات جديدة (10 جولات) 🔄</button>` : ""}</div>`;
+          if (isHost) document.getElementById("hRestartOn").onclick = async () => {
+            const updates = {};
+            Object.keys(players).forEach((pid) => { updates[`players/${pid}/score`] = 0; });
+            updates.gameState = { round: 1, maxRounds: HAIB_MAX_ROUNDS, letter: pick(LETTERS), finished: false };
+            await fb.update(fb.ref(fb.db, `rooms/${room.code}`), updates);
+          };
+          return;
+        }
+        body.innerHTML = `<div class="center-card"><div style="font-size:32px;font-weight:900;color:#fcd34d;">حرف: ${gs.letter} (جولة ${round}/${HAIB_MAX_ROUNDS})</div><div class="row5"><input id="h1" class="inp" placeholder="إنسان"/><input id="h2" class="inp" placeholder="حيوان"/><input id="h3" class="inp" placeholder="جماد"/><input id="h4" class="inp" placeholder="نبات"/><input id="h5" class="inp" placeholder="بلاد"/></div><button id="hSend" class="btn btn-emerald" type="button">إرسال</button>${isHost ? `<button id="hNext" class="btn btn-gold" type="button">${round >= HAIB_MAX_ROUNDS ? "إنهاء وعرض الترتيب 🏆" : "الجولة التالية"}</button>` : ""}</div>`;
         document.getElementById("hSend").onclick = async () => { const pts = ["h1","h2","h3","h4","h5"].map((id) => document.getElementById(id).value.trim()).filter(Boolean).length * 10; await fb.update(fb.ref(fb.db, `rooms/${room.code}/players/${myPlayerId}`), { score: myScore + pts }); toast(`+${pts}`); };
-        if (isHost) document.getElementById("hNext").onclick = () => fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState`), { round: gs.round >= 10 ? 1 : gs.round + 1, letter: pick(LETTERS) });
+        if (isHost) document.getElementById("hNext").onclick = () => {
+          if (round >= HAIB_MAX_ROUNDS) fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState`), { ...gs, finished: true });
+          else fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState`), { ...gs, round: round + 1, letter: pick(LETTERS) });
+        };
         return;
       }
 
@@ -695,12 +788,12 @@
         const suits = ["♠", "♥", "♦", "♣"], ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
         const dealHand = (count) => Array.from({ length: count }, () => ({ r: pick(ranks), s: pick(suits) }));
         const players = [
-          { name: "الأزرق", color: "#3b82f6", label: "ز", homeStart: 0, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) },
-          { name: "الأبيض", color: "#e2e8f0", label: "أ", homeStart: 18, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) },
-          { name: "الأسود", color: "#0f172a", label: "س", homeStart: 36, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) },
-          { name: "الأخضر", color: "#22c55e", label: "خ", homeStart: 54, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) }
+          { name: "الأزرق", team: "فريق أ", color: "#3b82f6", label: "ز", homeStart: 0, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) },
+          { name: "الأبيض", team: "فريق ب", color: "#e2e8f0", label: "أ", homeStart: 18, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) },
+          { name: "الأسود", team: "فريق أ", color: "#0f172a", label: "س", homeStart: 36, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) },
+          { name: "الأخضر", team: "فريق ب", color: "#22c55e", label: "خ", homeStart: 54, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) }
         ];
-        let dealCount = 5, turnIdx = 0, sel = 0, hidden = true, animating = false, activeGlow = null;
+        let teamMode = "solo", dealCount = 5, turnIdx = 0, sel = 0, hidden = true, animating = false, activeGlow = null;
         let subMode = "play", splitA = 4, splitM1 = 0, splitM2 = 0, swapTargetP = 1;
         let msg = "أول صكة: 5 أوراق لكل لاعب — 4 كور في القاعدة.";
 
@@ -750,7 +843,15 @@
           const p = players[turnIdx];
           const rightIdx = (turnIdx + 1) % players.length;
           const rightPlayer = players[rightIdx];
-          document.getElementById("focusBadge").textContent = `دور: ${p.name} | صكة ${dealCount}`;
+          const hasProtectedBaseMarble = p.marbles.some((m) => m.pos !== null && m.protected);
+          document.getElementById("focusBadge").textContent = `${teamMode === "teams" ? "فرق" : "فردي"} | دور: ${p.name}`;
+
+          const teamBar = teamMode === "teams" ? `
+            <div class="row2">
+              <div class="chosen-pill">فريق أ (الأزرق + الأسود): ${players[0].marbles.reduce((a, m) => a + m.eaten, 0) + players[2].marbles.reduce((a, m) => a + m.eaten, 0)} أكل</div>
+              <div class="chosen-pill">فريق ب (الأبيض + الأخضر): ${players[1].marbles.reduce((a, m) => a + m.eaten, 0) + players[3].marbles.reduce((a, m) => a + m.eaten, 0)} أكل</div>
+            </div>
+          ` : "";
 
           const statsGrid = `
             <div class="corner-stats">
@@ -758,13 +859,15 @@
                 const inBase = pl.marbles.filter((m) => m.pos === null).length;
                 const onTrack = pl.marbles.filter((m) => m.pos !== null).length;
                 const eatenSum = pl.marbles.reduce((acc, m) => acc + m.eaten, 0);
-                return `<div class="c-stat ${i === turnIdx ? "active-p" : ""}"><div><span style="color:${pl.color === "#0f172a" ? "#94a3b8" : pl.color};">● ${pl.name}</span><div style="color:#94a3b8;font-size:11px;">مسار: ${onTrack} | أُكل له: ${eatenSum}</div></div><div class="base-sq" title="عدد الكور في القاعدة">${inBase}</div></div>`;
+                return `<div class="c-stat ${i === turnIdx ? "active-p" : ""}"><div><span style="color:${pl.color === "#0f172a" ? "#94a3b8" : pl.color};">● ${pl.name}</span><div style="color:#94a3b8;font-size:11px;">مسار: ${onTrack} | أكل: ${eatenSum}</div></div><div class="base-sq" title="عدد الكور في القاعدة">${inBase}</div></div>`;
               }).join("")}
             </div>
           `;
 
           if (hidden) {
-            body.innerHTML = `<div class="center-card">${renderJackWoodSVG(players, activeGlow)}${statsGrid}<h2 style="margin:0;color:#fcd34d;">عط الجوال لـ: ${p.name}</h2><button id="jkShowHand" class="btn btn-emerald" type="button">اعرض أوراقك</button><button id="jkRulesH" class="btn btn-dark" type="button">📜 قوانين الجوكارو</button></div>`;
+            body.innerHTML = `<div class="center-card"><div class="row2"><button id="jkSoloBtn" class="btn ${teamMode === "solo" ? "btn-gold" : "btn-dark"}" type="button">فردي</button><button id="jkTeamsBtn" class="btn ${teamMode === "teams" ? "btn-gold" : "btn-dark"}" type="button">فرق (2 ضد 2)</button></div>${teamBar}${renderJackWoodSVG(players, activeGlow)}${statsGrid}<h2 style="margin:0;color:#fcd34d;">عط الجوال لـ: ${p.name}</h2><button id="jkShowHand" class="btn btn-emerald" type="button">اعرض أوراقك</button><button id="jkRulesH" class="btn btn-dark" type="button">📜 قوانين الجوكارو</button></div>`;
+            document.getElementById("jkSoloBtn").onclick = () => { teamMode = "solo"; renderJackLocal(); };
+            document.getElementById("jkTeamsBtn").onclick = () => { teamMode = "teams"; renderJackLocal(); };
             document.getElementById("jkShowHand").onclick = () => { hidden = false; renderJackLocal(); };
             document.getElementById("jkRulesH").onclick = () => document.getElementById("jackRulesModal").classList.add("open");
             return;
@@ -833,6 +936,7 @@
 
           body.innerHTML = `
             <div class="center-card">
+              ${teamBar}
               ${renderJackWoodSVG(players, activeGlow)}
               ${statsGrid}
               <div style="font-size:12px;color:#cbd5e1;font-weight:700;">${msg}</div>
@@ -841,9 +945,10 @@
               </div>
               <div class="card-desc-box">🃏 ${getJackCardInfo(selectedCard)}</div>
               <div class="row2">
-                <button id="jkPlant" class="btn btn-gold" type="button" ${["A","K"].includes(selectedCard?.r) && !animating ? "" : "disabled"}>🌱 زراعة كورة (A / K)</button>
+                <button id="jkPlant" class="btn btn-gold" type="button" ${["A","K"].includes(selectedCard?.r) && !animating && !hasProtectedBaseMarble ? "" : "disabled"}>🌱 زراعة كورة (A / K)</button>
                 <button id="jkMoveMe" class="btn btn-emerald" type="button" ${!animating ? "" : "disabled"}>تحريك كورَتي</button>
               </div>
+              ${hasProtectedBaseMarble ? `<div style="font-size:12px;color:#fbbf24;font-weight:800;">🔒 ممنوع تنزل كورة جديدة قبل تحريك الكورة اللي على القاعدة أول.</div>` : ""}
               <div class="row2">
                 <button id="jkMoveOther5" class="btn btn-sky" type="button" ${selectedCard?.r === "5" && !animating ? "" : "disabled"}>🏃 تمشية لاعب 5</button>
                 <button id="jkSpecial" class="btn btn-dark" type="button" ${!animating ? "" : "disabled"}>⚡ حركة خاصة / حرق</button>
@@ -867,6 +972,7 @@
           }
 
           document.getElementById("jkPlant").onclick = () => {
+            if (hasProtectedBaseMarble) return toast("حرّك الكورة اللي على القاعدة أول!");
             const baseIdx = p.marbles.findIndex((m) => m.pos === null);
             if (baseIdx < 0) return toast("كل كورك مزروعة");
             p.marbles[baseIdx].pos = p.homeStart;
@@ -978,8 +1084,27 @@
 
       if (gameId === "haib") {
         return renderNameSetup(2, (names) => {
-          let scores = names.map(() => 0), round = 1, pIdx = 0, letter = pick(LETTERS);
-          const renderHaib = () => { document.getElementById("focusBadge").textContent = `جولة ${round}/10 | دور: ${names[pIdx]}`; body.innerHTML = `<div class="center-card"><h3 style="margin:0;color:#6ee7b7;">دور: ${names[pIdx]} (نقاطه: ${scores[pIdx]})</h3><div style="font-size:34px;font-weight:900;color:#fcd34d;">حرف: ${letter}</div><div class="row5"><input id="bh1" class="inp" placeholder="إنسان"/><input id="bh2" class="inp" placeholder="حيوان"/><input id="bh3" class="inp" placeholder="جماد"/><input id="bh4" class="inp" placeholder="نبات"/><input id="bh5" class="inp" placeholder="بلاد"/></div><button id="bhGo" class="btn btn-emerald" type="button">إرسال وتمرير الجوال</button></div>`; document.getElementById("bhGo").onclick = () => { const pts = ["bh1","bh2","bh3","bh4","bh5"].map((id) => document.getElementById(id).value.trim()).filter(Boolean).length * 10; scores[pIdx] += pts; pIdx = (pIdx + 1) % names.length; if (pIdx === 0) { round = round >= 10 ? 1 : round + 1; letter = pick(LETTERS); } renderHaib(); }; };
+          let scores = names.map(() => 0), round = 1, pIdx = 0, letter = pick(LETTERS), finished = false;
+          const renderHaib = () => {
+            document.getElementById("focusBadge").textContent = `جولة ${round}/${HAIB_MAX_ROUNDS} | دور: ${names[pIdx]}`;
+            if (finished) {
+              const entries = names.map((name, i) => ({ name, score: scores[i] }));
+              body.innerHTML = `<div class="center-card"><div class="badge ok">انتهت الجولات الـ 10</div><h2 style="margin:0;color:#fcd34d;">🏆 الترتيب النهائي</h2>${renderPodiumHTML(entries)}<button id="bhRestart" class="btn btn-emerald" type="button">قيم جديد (10 جولات) 🔄</button></div>`;
+              document.getElementById("bhRestart").onclick = () => { scores = names.map(() => 0); round = 1; pIdx = 0; letter = pick(LETTERS); finished = false; renderHaib(); };
+              return;
+            }
+            body.innerHTML = `<div class="center-card"><h3 style="margin:0;color:#6ee7b7;">جولة ${round}/${HAIB_MAX_ROUNDS} — دور: ${names[pIdx]} (نقاطه: ${scores[pIdx]})</h3><div style="font-size:34px;font-weight:900;color:#fcd34d;">حرف: ${letter}</div><div class="row5"><input id="bh1" class="inp" placeholder="إنسان"/><input id="bh2" class="inp" placeholder="حيوان"/><input id="bh3" class="inp" placeholder="جماد"/><input id="bh4" class="inp" placeholder="نبات"/><input id="bh5" class="inp" placeholder="بلاد"/></div><button id="bhGo" class="btn btn-emerald" type="button">إرسال وتمرير الجوال</button></div>`;
+            document.getElementById("bhGo").onclick = () => {
+              const pts = ["bh1","bh2","bh3","bh4","bh5"].map((id) => document.getElementById(id).value.trim()).filter(Boolean).length * 10;
+              scores[pIdx] += pts;
+              pIdx = (pIdx + 1) % names.length;
+              if (pIdx === 0) {
+                if (round >= HAIB_MAX_ROUNDS) finished = true;
+                else { round += 1; letter = pick(LETTERS); }
+              }
+              renderHaib();
+            };
+          };
           renderHaib();
         });
       }
@@ -1006,7 +1131,7 @@
         const updated = {}; pids.forEach((pid, i) => { updated[pid] = { name: room.players[pid].name, role: roles[i], alive: true, score: 0 }; });
         return fb.update(fb.ref(fb.db, `rooms/${room.code}`), { status: "playing", phase: "reveal", activeNightRole: "mafia", mafiaTarget: null, doctorSave: null, suicidePendingId: null, gameOver: null, turnCounter: (room.turnCounter || 1) + 1, players: updated });
       }
-      await fb.update(fb.ref(fb.db, `rooms/${room.code}`), { status: "playing", gameState: initState(room.game, room.players) });
+      await fb.update(fb.ref(fb.db, `rooms/${room.code}`), { status: "playing", gameState: initState(room.game, room.players, room.teamMode) });
     };
     document.getElementById("leaveSetupBtn").onclick = () => { detachRoom(); setView("viewLobby"); };
     document.getElementById("exitGameBtn").onclick = () => { detachRoom(); setView("viewLobby"); };

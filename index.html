@@ -200,10 +200,11 @@
     const NIGHT_ORDER = ["mafia", "doctor", "elder"];
     const TRACK_LEN = 72;
     const HAIB_MAX_ROUNDS = 10;
+    const AUTOBEES_MAX_ROUNDS = 10;
     const GAMES = [
       { id: "mafia", icon: "🔪", title: "مافيا", desc: "تصويت بالدور، فحص الشايب بصفحة كاملة، منع قتل النفس، وشروط فوز فورية." },
       { id: "haib", icon: "✍️", title: "إنسان حيوان جماد نبات بلاد", desc: "10 جولات، إنهاء فوري للجولة بمجرد تسليم أول لاعب، ومنصة ترتيب الأول والثاني والثالث." },
-      { id: "autobees", icon: "🚌", title: "أتوبيس كومبليت", desc: "أسئلة دينية وثقافية ومنوعة كثيرة، بطاقات رهان [1..10]، ومؤقت 60 ثانية." },
+      { id: "autobees", icon: "🚌", title: "أتوبيس كومبليت", desc: "10 جولات، ترتيب بعد كل جولة، بطاقات رهان [1..10]، ومنصة ترتيب نهائية." },
       { id: "salfah", icon: "🤫", title: "برا السالفة", desc: "أقسام متجددة، أسئلة بين اللاعبين، تصويت، وتخمين السالفة من 8 خيارات." },
       { id: "jackaroo", icon: "♟️", title: "جوكارو", desc: "فردي أو فرق (2 ضد 2)، قفل إنزال الكرات حتى تحريك كورة القاعدة، وطاولة 72 خانة." },
       { id: "bingo", icon: "🔢", title: "بنقو", desc: "شبكة 5×5 تفاعلية بأرقام عشوائية مع كشف الفوز التلقائي." }
@@ -292,6 +293,18 @@
         </div>
         <div class="stack">
           ${sorted.map((item, idx) => `<div style="display:flex;justify-content:space-between;background:#020617;border:1px solid #1e293b;border-radius:12px;padding:8px 12px;font-weight:800;"><span>#${idx + 1} ${item.name}</span><span style="color:#fcd34d;">${item.score || 0} نقطة</span></div>`).join("")}
+        </div>
+      `;
+    }
+
+    function renderStandingsBoxHTML(entries, title = "📊 ترتيب النقاط بعد الجولة") {
+      const sorted = [...entries].sort((a, b) => (b.score || 0) - (a.score || 0));
+      return `
+        <div style="background:#020617;border:1px solid #334155;border-radius:16px;padding:12px;text-align:right;">
+          <div style="font-size:12px;color:#fcd34d;font-weight:900;margin-bottom:8px;">${title}</div>
+          <div class="stack">
+            ${sorted.map((item, idx) => `<div style="display:flex;justify-content:space-between;background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800;"><span>${idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`} ${item.name}</span><span style="color:#34d399;">${item.score || 0} نقطة</span></div>`).join("")}
+          </div>
         </div>
       `;
     }
@@ -425,7 +438,7 @@
     function initState(game, playersObj, teamMode = "solo") {
       const pids = Object.keys(playersObj || {});
       if (game === "haib") return { round: 1, maxRounds: HAIB_MAX_ROUNDS, letter: pick(LETTERS), finished: false, submitted: {}, lastFinisher: "" };
-      if (game === "autobees") return { round: 1, question: pick(AUTOBEES_Q) };
+      if (game === "autobees") return { round: 1, maxRounds: AUTOBEES_MAX_ROUNDS, question: pick(AUTOBEES_Q), finished: false, lastRoundMsg: "" };
       if (game === "salfah") {
         const cat = pick(SALFAH_CATS);
         return { category: cat.name, word: pick(cat.words), options: cat.words, outlawId: pick(pids) || myPlayerId, stage: "ask", askIdx: 0, votes: {}, expelledId: null, guessResult: "" };
@@ -747,10 +760,46 @@
       }
 
       if (room.game === "autobees") {
-        document.getElementById("focusBadge").textContent = `جولة ${gs.round}/10 | نقاطك: ${myScore}`;
-        body.innerHTML = `<div class="center-card"><div style="font-size:21px;font-weight:900;color:#fcd34d;">${gs.question}</div><input id="aAns" class="inp" placeholder="اكتب إجابتك"/><button id="aSend" class="btn btn-emerald">إرسال (+5)</button>${isHost ? `<button id="aNext" class="btn btn-gold">سؤال جديد</button>` : ""}</div>`;
-        document.getElementById("aSend").onclick = async () => { await fb.update(fb.ref(fb.db, `rooms/${room.code}/players/${myPlayerId}`), { score: myScore + 5 }); toast("+5"); };
-        if (isHost) document.getElementById("aNext").onclick = () => fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState`), { round: gs.round >= 10 ? 1 : gs.round + 1, question: pick(AUTOBEES_Q) });
+        const round = gs.round || 1;
+        const list = Object.values(players);
+        document.getElementById("focusBadge").textContent = `جولة ${round}/${AUTOBEES_MAX_ROUNDS} | نقاطك: ${myScore}`;
+        if (gs.finished) {
+          body.innerHTML = `<div class="center-card"><div class="badge ok">انتهت المباراة (${AUTOBEES_MAX_ROUNDS} جولات)</div><h2 style="margin:0;color:#fcd34d;">🏆 الترتيب النهائي</h2>${renderPodiumHTML(list)}${isHost ? `<button id="aRestartOn" class="btn btn-emerald" type="button">مباراة جديدة (10 جولات) 🔄</button>` : ""}</div>`;
+          if (isHost) document.getElementById("aRestartOn").onclick = async () => {
+            const updates = {};
+            Object.keys(players).forEach((pid) => { updates[`players/${pid}/score`] = 0; });
+            updates.gameState = { round: 1, maxRounds: AUTOBEES_MAX_ROUNDS, question: pick(AUTOBEES_Q), finished: false, lastRoundMsg: "" };
+            await fb.update(fb.ref(fb.db, `rooms/${room.code}`), updates);
+          };
+          return;
+        }
+        const roundBanner = gs.lastRoundMsg ? `<div class="chosen-pill">${gs.lastRoundMsg}</div>` : "";
+        body.innerHTML = `
+          <div class="center-card">
+            ${roundBanner}
+            <div style="font-size:21px;font-weight:900;color:#fcd34d;">${gs.question}</div>
+            <input id="aAns" class="inp" placeholder="اكتب إجابتك"/>
+            <button id="aSend" class="btn btn-emerald" type="button">إرسال (+5)</button>
+            ${renderStandingsBoxHTML(list, `📊 الترتيب الحالي (جولة ${round}/${AUTOBEES_MAX_ROUNDS})`)}
+            ${isHost ? `<button id="aNext" class="btn btn-gold" type="button">${round >= AUTOBEES_MAX_ROUNDS ? "إنهاء المباراة وعرض الترتيب 🏆" : "إنهاء الجولة والترتيب التالي"}</button>` : ""}
+          </div>
+        `;
+        document.getElementById("aSend").onclick = async () => {
+          await fb.update(fb.ref(fb.db, `rooms/${room.code}/players/${myPlayerId}`), { score: myScore + 5 });
+          toast("+5 نقاط");
+        };
+        if (isHost) document.getElementById("aNext").onclick = async () => {
+          if (round >= AUTOBEES_MAX_ROUNDS) {
+            await fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState`), { ...gs, finished: true, lastRoundMsg: `🏁 انتهت الجولة ${round}` });
+          } else {
+            await fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState`), {
+              ...gs,
+              round: round + 1,
+              question: pick(AUTOBEES_Q),
+              lastRoundMsg: `✅ انتهت الجولة ${round} — راجع الترتيب بالأسفل`
+            });
+          }
+        };
         return;
       }
 
@@ -1091,8 +1140,45 @@
 
       if (gameId === "autobees") {
         return renderNameSetup(2, (names) => {
-          let scores = names.map(() => 0), round = 1, pIdx = 0, bet = 5, sec = 60, q = pick(AUTOBEES_Q);
-          const renderAuto = () => { clearInterval(state.timerId); state.timerId = setInterval(() => { sec -= 1; const el = document.getElementById("abT"); if (el) el.textContent = `⏱️ ${sec}s`; if (sec <= 0) clearInterval(state.timerId); }, 1000); document.getElementById("focusBadge").textContent = `جولة ${round}/10 | دور: ${names[pIdx]}`; body.innerHTML = `<div class="center-card"><div id="abT" class="badge ok">⏱️ ${sec}s</div><h3 style="margin:0;color:#6ee7b7;">دور: ${names[pIdx]} (نقاطه: ${scores[pIdx]})</h3><div style="font-size:21px;font-weight:900;color:#fcd34d;">${q}</div><input id="baIn" class="inp" placeholder="اكتب إجابتك"/><div class="row5">${[1,2,3,4,5,6,7,8,9,10].map((n) => `<button type="button" class="btn ${bet === n ? "btn-gold" : "btn-dark"}" data-b="${n}">${n}</button>`).join("")}</div><button id="baGo" class="btn btn-emerald" type="button">إرسال وتمرير الجوال</button></div>`; body.querySelectorAll("[data-b]").forEach((btn) => { btn.onclick = () => { bet = Number(btn.dataset.b); renderAuto(); }; }); document.getElementById("baGo").onclick = () => { const ok = (document.getElementById("baIn").value || "").trim().length > 0; scores[pIdx] += ok ? bet : -Math.ceil(bet / 2); pIdx = (pIdx + 1) % names.length; if (pIdx === 0) { round = round >= 10 ? 1 : round + 1; q = pick(AUTOBEES_Q); } sec = 60; renderAuto(); }; };
+          let scores = names.map(() => 0), round = 1, pIdx = 0, bet = 5, sec = 60, q = pick(AUTOBEES_Q), finished = false, lastRoundSummary = "";
+          const renderAuto = () => {
+            clearInterval(state.timerId);
+            document.getElementById("focusBadge").textContent = `جولة ${round}/${AUTOBEES_MAX_ROUNDS} | دور: ${names[pIdx]}`;
+            if (finished) {
+              const entries = names.map((name, i) => ({ name, score: scores[i] }));
+              body.innerHTML = `<div class="center-card"><div class="badge ok">انتهت المباراة (${AUTOBEES_MAX_ROUNDS} جولات)</div><h2 style="margin:0;color:#fcd34d;">🏆 الترتيب النهائي</h2>${renderPodiumHTML(entries)}<button id="baRestart" class="btn btn-emerald" type="button">مباراة جديدة (10 جولات) 🔄</button></div>`;
+              document.getElementById("baRestart").onclick = () => { scores = names.map(() => 0); round = 1; pIdx = 0; bet = 5; sec = 60; q = pick(AUTOBEES_Q); finished = false; lastRoundSummary = ""; renderAuto(); };
+              return;
+            }
+            state.timerId = setInterval(() => { sec -= 1; const el = document.getElementById("abT"); if (el) el.textContent = `⏱️ ${sec}s`; if (sec <= 0) clearInterval(state.timerId); }, 1000);
+            const entries = names.map((name, i) => ({ name, score: scores[i] }));
+            body.innerHTML = `
+              <div class="center-card">
+                <div id="abT" class="badge ok">⏱️ ${sec}s</div>
+                ${lastRoundSummary ? `<div class="chosen-pill">${lastRoundSummary}</div>` : ""}
+                <h3 style="margin:0;color:#6ee7b7;">جولة ${round}/${AUTOBEES_MAX_ROUNDS} — دور: ${names[pIdx]} (نقاطه: ${scores[pIdx]})</h3>
+                <div style="font-size:21px;font-weight:900;color:#fcd34d;">${q}</div>
+                <input id="baIn" class="inp" placeholder="اكتب إجابتك"/>
+                <div class="row5">${[1,2,3,4,5,6,7,8,9,10].map((n) => `<button type="button" class="btn ${bet === n ? "btn-gold" : "btn-dark"}" data-b="${n}">${n}</button>`).join("")}</div>
+                <button id="baGo" class="btn btn-emerald" type="button">إرسال وتمرير الجوال</button>
+                ${renderStandingsBoxHTML(entries, "📊 الترتيب المباشر بين الجولات")}
+              </div>
+            `;
+            body.querySelectorAll("[data-b]").forEach((btn) => { btn.onclick = () => { bet = Number(btn.dataset.b); renderAuto(); }; });
+            document.getElementById("baGo").onclick = () => {
+              const ok = (document.getElementById("baIn").value || "").trim().length > 0;
+              const delta = ok ? bet : -Math.ceil(bet / 2);
+              scores[pIdx] += delta;
+              lastRoundSummary = `${names[pIdx]}: ${delta >= 0 ? "+" + delta : delta} نقطة`;
+              pIdx = (pIdx + 1) % names.length;
+              if (pIdx === 0) {
+                if (round >= AUTOBEES_MAX_ROUNDS) { finished = true; }
+                else { round += 1; q = pick(AUTOBEES_Q); }
+              }
+              sec = 60;
+              renderAuto();
+            };
+          };
           renderAuto();
         });
       }

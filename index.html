@@ -202,7 +202,7 @@
     const HAIB_MAX_ROUNDS = 10;
     const GAMES = [
       { id: "mafia", icon: "🔪", title: "مافيا", desc: "تصويت بالدور، فحص الشايب بصفحة كاملة، منع قتل النفس، وشروط فوز فورية." },
-      { id: "haib", icon: "✍️", title: "إنسان حيوان جماد نبات بلاد", desc: "5 خانات كاملة على مدار 10 جولات مع منصة ترتيب الأول والثاني والثالث في النهاية." },
+      { id: "haib", icon: "✍️", title: "إنسان حيوان جماد نبات بلاد", desc: "10 جولات، إنهاء فوري للجولة بمجرد تسليم أول لاعب، ومنصة ترتيب الأول والثاني والثالث." },
       { id: "autobees", icon: "🚌", title: "أتوبيس كومبليت", desc: "أسئلة دينية وثقافية ومنوعة كثيرة، بطاقات رهان [1..10]، ومؤقت 60 ثانية." },
       { id: "salfah", icon: "🤫", title: "برا السالفة", desc: "أقسام متجددة، أسئلة بين اللاعبين، تصويت، وتخمين السالفة من 8 خيارات." },
       { id: "jackaroo", icon: "♟️", title: "جوكارو", desc: "فردي أو فرق (2 ضد 2)، قفل إنزال الكرات حتى تحريك كورة القاعدة، وطاولة 72 خانة." },
@@ -424,7 +424,7 @@
 
     function initState(game, playersObj, teamMode = "solo") {
       const pids = Object.keys(playersObj || {});
-      if (game === "haib") return { round: 1, maxRounds: HAIB_MAX_ROUNDS, letter: pick(LETTERS), finished: false };
+      if (game === "haib") return { round: 1, maxRounds: HAIB_MAX_ROUNDS, letter: pick(LETTERS), finished: false, submitted: {}, lastFinisher: "" };
       if (game === "autobees") return { round: 1, question: pick(AUTOBEES_Q) };
       if (game === "salfah") {
         const cat = pick(SALFAH_CATS);
@@ -717,16 +717,31 @@
           if (isHost) document.getElementById("hRestartOn").onclick = async () => {
             const updates = {};
             Object.keys(players).forEach((pid) => { updates[`players/${pid}/score`] = 0; });
-            updates.gameState = { round: 1, maxRounds: HAIB_MAX_ROUNDS, letter: pick(LETTERS), finished: false };
+            updates.gameState = { round: 1, maxRounds: HAIB_MAX_ROUNDS, letter: pick(LETTERS), finished: false, submitted: {}, lastFinisher: "" };
             await fb.update(fb.ref(fb.db, `rooms/${room.code}`), updates);
           };
           return;
         }
-        body.innerHTML = `<div class="center-card"><div style="font-size:32px;font-weight:900;color:#fcd34d;">حرف: ${gs.letter} (جولة ${round}/${HAIB_MAX_ROUNDS})</div><div class="row5"><input id="h1" class="inp" placeholder="إنسان"/><input id="h2" class="inp" placeholder="حيوان"/><input id="h3" class="inp" placeholder="جماد"/><input id="h4" class="inp" placeholder="نبات"/><input id="h5" class="inp" placeholder="بلاد"/></div><button id="hSend" class="btn btn-emerald" type="button">إرسال</button>${isHost ? `<button id="hNext" class="btn btn-gold" type="button">${round >= HAIB_MAX_ROUNDS ? "إنهاء وعرض الترتيب 🏆" : "الجولة التالية"}</button>` : ""}</div>`;
-        document.getElementById("hSend").onclick = async () => { const pts = ["h1","h2","h3","h4","h5"].map((id) => document.getElementById(id).value.trim()).filter(Boolean).length * 10; await fb.update(fb.ref(fb.db, `rooms/${room.code}/players/${myPlayerId}`), { score: myScore + pts }); toast(`+${pts}`); };
+        const finishBanner = gs.lastFinisher ? `<div class="chosen-pill">⚡ انتهت الجولة السابقة بتسليم ${gs.lastFinisher}</div>` : "";
+        body.innerHTML = `<div class="center-card">${finishBanner}<div style="font-size:32px;font-weight:900;color:#fcd34d;">حرف: ${gs.letter} (جولة ${round}/${HAIB_MAX_ROUNDS})</div><div style="font-size:12px;color:#94a3b8;font-weight:800;">أول لاعب يسلّم ينهي الجولة للجميع فوراً!</div><div class="row5"><input id="h1" class="inp" placeholder="إنسان"/><input id="h2" class="inp" placeholder="حيوان"/><input id="h3" class="inp" placeholder="جماد"/><input id="h4" class="inp" placeholder="نبات"/><input id="h5" class="inp" placeholder="بلاد"/></div><button id="hSend" class="btn btn-emerald" type="button">إرسال وإنهاء الجولة 🚀</button>${isHost ? `<button id="hNext" class="btn btn-gold" type="button">${round >= HAIB_MAX_ROUNDS ? "إنهاء وعرض الترتيب 🏆" : "تخطي للجولة التالية"}</button>` : ""}</div>`;
+        document.getElementById("hSend").onclick = async () => {
+          const pts = ["h1","h2","h3","h4","h5"].map((id) => document.getElementById(id).value.trim()).filter(Boolean).length * 10;
+          await fb.update(fb.ref(fb.db, `rooms/${room.code}/players/${myPlayerId}`), { score: myScore + pts });
+          const nextRound = round + 1;
+          const isDone = nextRound > HAIB_MAX_ROUNDS;
+          await fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState`), {
+            ...gs,
+            submitted: {},
+            lastFinisher: players[myPlayerId]?.name || state.myName,
+            round: isDone ? HAIB_MAX_ROUNDS : nextRound,
+            letter: pick(LETTERS),
+            finished: isDone
+          });
+          toast(`+${pts} وتم إنهاء الجولة!`);
+        };
         if (isHost) document.getElementById("hNext").onclick = () => {
           if (round >= HAIB_MAX_ROUNDS) fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState`), { ...gs, finished: true });
-          else fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState`), { ...gs, round: round + 1, letter: pick(LETTERS) });
+          else fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState`), { ...gs, submitted: {}, round: round + 1, letter: pick(LETTERS) });
         };
         return;
       }

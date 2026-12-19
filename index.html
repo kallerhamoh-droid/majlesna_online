@@ -202,8 +202,9 @@
     const HAIB_MAX_ROUNDS = 10;
     const AUTOBEES_MAX_ROUNDS = 10;
     const AUTOBEES_TIME_LIMIT = 60;
+    const SKIP_VOTE = "__SKIP__";
     const GAMES = [
-      { id: "mafia", icon: "🔪", title: "مافيا", desc: "تصويت بالدور، فحص الشايب بصفحة كاملة، منع قتل النفس، وشروط فوز فورية." },
+      { id: "mafia", icon: "🔪", title: "مافيا", desc: "بعد الليل خيار تصويت أو سكب، وتصويت فردي مع خيار سكب وتعادل يسكب تلقائياً." },
       { id: "haib", icon: "✍️", title: "إنسان حيوان جماد نبات بلاد", desc: "10 جولات، إنهاء فوري للجولة بمجرد تسليم أول لاعب، ومنصة ترتيب الأول والثاني والثالث." },
       { id: "autobees", icon: "🚌", title: "أتوبيس كومبليت", desc: "بطاقات رهان [1..10] تُقفل بعد كل جولة، دقيقة لكل لاعب، تصحيح القائد، ومنصة ترتيب." },
       { id: "salfah", icon: "🤫", title: "برا السالفة", desc: "أقسام متجددة، أسئلة بين اللاعبين، تصويت، وتخمين السالفة من 8 خيارات." },
@@ -255,6 +256,19 @@
       if (mafiaAlive === 0) return { winner: "citizens", title: "🏆 فاز المواطنون!", reason: "تم طرد القاتل والقضاء على المافيا." };
       if (mafiaAlive >= nonMafiaAlive) return { winner: "mafia", title: "🔪 فاز القاتل!", reason: "لم يتبقَّ أمام القاتل من يوقفه (القاتل ومعه لاعب واحد أو أقل)." };
       return null;
+    }
+
+    function tallyVotesWithSkip(votesValues) {
+      const tally = {};
+      votesValues.forEach((v) => { tally[v] = (tally[v] || 0) + 1; });
+      const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+      if (!sorted.length) return { type: "skip", reason: "⏭️ لم يتم التصويت — تم سكب التصويت." };
+      const topTarget = sorted[0][0];
+      const topCount = sorted[0][1];
+      const isTie = sorted[1] && sorted[1][1] === topCount;
+      if (isTie) return { type: "skip", reason: "⚖️ تعادل في الأصوات! تم سكب التصويت بدون طرد أحد." };
+      if (topTarget === SKIP_VOTE) return { type: "skip", reason: "⏭️ الأغلبية اختارت سكب التصويت — لم يُطرد أحد." };
+      return { type: "expel", target: topTarget };
     }
 
     function getJackCardInfo(card) {
@@ -316,19 +330,16 @@
     function renderJackWoodSVG(players, activeGlow = null) {
       const cx = 230, cy = 230;
       const oct = "142,14 318,14 446,142 446,318 318,446 142,446 14,318 14,142";
-
       const trackDots = Array.from({ length: TRACK_LEN }, (_, i) => {
         const ang = (i / TRACK_LEN) * Math.PI * 2 - Math.PI / 2;
         return `<circle cx="${(cx + Math.cos(ang) * 184).toFixed(1)}" cy="${(cy + Math.sin(ang) * 184).toFixed(1)}" r="4.2" fill="#180d07" stroke="#c89d66" stroke-width="1"/>`;
       }).join("");
-
       const arms = [
         { angle: -Math.PI / 2, color: "#3b82f6", label: "ز" },
         { angle: 0, color: "#e2e8f0", label: "أ" },
         { angle: Math.PI / 2, color: "#0f172a", label: "س" },
         { angle: Math.PI, color: "#22c55e", label: "خ" }
       ];
-
       const straightHomeSVG = arms.map((a) => {
         const ux = Math.cos(a.angle), uy = Math.sin(a.angle);
         const px = -uy, py = ux;
@@ -342,7 +353,6 @@
         }).join("");
         return lane + markers;
       }).join("");
-
       const pawns = (players || []).flatMap((p, pi) =>
         (p.marbles || [])
           .filter((m) => m.pos !== null && m.pos !== undefined)
@@ -353,28 +363,7 @@
             return `<g class="${glowing ? "marble-glow" : ""}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${glowing ? 13 : 10.5}" fill="${p.color}" stroke="${glowing ? "#fef08a" : (m.protected ? "#fbbf24" : "#fff")}" stroke-width="${glowing ? 3.5 : 2}"/><text x="${x.toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="900" fill="${p.color === "#e2e8f0" ? "#0f172a" : "#fff"}">${p.label}</text></g>`;
           })
       ).join("");
-
-      return `
-        <div class="jack-svg-wrap">
-          <svg viewBox="0 0 460 460" width="100%" height="100%">
-            <defs>
-              <radialGradient id="walnut4pBig" cx="45%" cy="35%" r="75%">
-                <stop offset="0%" stop-color="#4e3020"/>
-                <stop offset="65%" stop-color="#351e13"/>
-                <stop offset="100%" stop-color="#1e1009"/>
-              </radialGradient>
-            </defs>
-            <polygon points="${oct}" fill="url(#walnut4pBig)" stroke="#8b6239" stroke-width="4.5"/>
-            <rect x="26" y="204" width="11" height="52" rx="5.5" fill="#d3b48c" opacity="0.9"/>
-            <rect x="423" y="204" width="11" height="52" rx="5.5" fill="#d3b48c" opacity="0.9"/>
-            ${trackDots}
-            ${straightHomeSVG}
-            <polygon points="230,192 268,230 230,268 192,230" fill="#c7ae89" stroke="#3b2214" stroke-width="3.5"/>
-            <text x="230" y="234" text-anchor="middle" font-size="11" font-weight="900" fill="#1e1009">72</text>
-            ${pawns}
-          </svg>
-        </div>
-      `;
+      return `<div class="jack-svg-wrap"><svg viewBox="0 0 460 460" width="100%" height="100%"><defs><radialGradient id="walnut4pBig" cx="45%" cy="35%" r="75%"><stop offset="0%" stop-color="#4e3020"/><stop offset="65%" stop-color="#351e13"/><stop offset="100%" stop-color="#1e1009"/></radialGradient></defs><polygon points="${oct}" fill="url(#walnut4pBig)" stroke="#8b6239" stroke-width="4.5"/><rect x="26" y="204" width="11" height="52" rx="5.5" fill="#d3b48c" opacity="0.9"/><rect x="423" y="204" width="11" height="52" rx="5.5" fill="#d3b48c" opacity="0.9"/>${trackDots}${straightHomeSVG}<polygon points="230,192 268,230 230,268 192,230" fill="#c7ae89" stroke="#3b2214" stroke-width="3.5"/><text x="230" y="234" text-anchor="middle" font-size="11" font-weight="900" fill="#1e1009">72</text>${pawns}</svg></div>`;
     }
 
     let fb = null;
@@ -430,10 +419,7 @@
       if (game === "autobees") {
         const bets = {}, usedBets = {};
         pids.forEach((p) => { bets[p] = 5; usedBets[p] = []; });
-        return {
-          round: 1, maxRounds: AUTOBEES_MAX_ROUNDS, question: pick(AUTOBEES_Q),
-          stage: "playing", turnIdx: 0, answers: {}, bets, usedBets, verdicts: {}, finished: false
-        };
+        return { round: 1, maxRounds: AUTOBEES_MAX_ROUNDS, question: pick(AUTOBEES_Q), stage: "playing", turnIdx: 0, answers: {}, bets, usedBets, verdicts: {}, finished: false };
       }
       if (game === "salfah") {
         const cat = pick(SALFAH_CATS);
@@ -459,6 +445,7 @@
       await fb.set(fb.ref(fb.db, `rooms/${code}`), {
         code, game: gameId, hostId: myPlayerId, status: "waiting", phase: "reveal",
         activeNightRole: "", turnCounter: 1, mafiaTarget: null, doctorSave: null,
+        dayVotes: {}, voteResolved: false,
         suicidePendingId: null, dayAnnouncement: "", gameOver: null, teamMode: "solo", gameState: null,
         players: { [myPlayerId]: { name: state.myName, role: "", alive: true, score: 0 } }
       });
@@ -531,17 +518,47 @@
       if (nxt) {
         updates.activeNightRole = nxt;
       } else {
-        const victim = room.mafiaTarget && room.mafiaTarget !== (updates.doctorSave || room.doctorSave) ? room.mafiaTarget : null;
+        const saved = updates.doctorSave || room.doctorSave;
+        const victim = room.mafiaTarget && room.mafiaTarget !== saved ? room.mafiaTarget : null;
         const simList = Object.entries(players).map(([pid, p]) => ({ ...p, alive: pid === victim ? false : p.alive }));
         if (victim && players[victim]) {
           updates[`players/${victim}/alive`] = false;
-          updates.dayAnnouncement = `☀️ طلع الصباح.. اختفى ${players[victim].name} (دوره مجهول)`;
+          updates.dayAnnouncement = `☀️ طلع الصباح.. مات ${players[victim].name} في الليل (دوره مجهول)`;
+        } else if (room.mafiaTarget && room.mafiaTarget === saved && players[saved]) {
+          updates.dayAnnouncement = `🩺 طلع الصباح.. الدكتور أنقذ ${players[saved].name} من الموت!`;
         } else {
           updates.dayAnnouncement = "☀️ طلع الصباح.. لم يتأذّ أحد!";
         }
+        updates.dayVotes = {};
+        updates.voteResolved = false;
         const win = checkMafiaWinner(simList);
         if (win) { updates.phase = "gameover"; updates.gameOver = win; }
-        else { updates.phase = "day"; updates.activeNightRole = ""; }
+        else { updates.phase = "day_result"; updates.activeNightRole = ""; }
+      }
+      await fb.update(fb.ref(fb.db, `rooms/${room.code}`), updates);
+    }
+
+    async function resolveOnlineDayVotes(room, votesObj) {
+      const players = room.players || {};
+      const res = tallyVotesWithSkip(Object.values(votesObj || {}));
+      const updates = { voteResolved: true, phase: "day_after_vote" };
+      if (res.type === "skip") {
+        updates.dayAnnouncement = res.reason;
+      } else {
+        const targetId = res.target;
+        const target = players[targetId];
+        if (target) {
+          const simList = Object.entries(players).map(([pid, p]) => ({ ...p, alive: pid === targetId ? false : p.alive }));
+          updates[`players/${targetId}/alive`] = false;
+          if (target.role === "suicide") {
+            updates.suicidePendingId = targetId;
+            updates.dayAnnouncement = `🤡 تم طرد ${target.name} بالأغلبية.. ينتظر يختار من يطلع معه!`;
+          } else {
+            updates.dayAnnouncement = `⚖️ تم طرد ${target.name} بالأغلبية (دوره مجهول)`;
+            const win = checkMafiaWinner(simList);
+            if (win) { updates.phase = "gameover"; updates.gameOver = win; }
+          }
+        }
       }
       await fb.update(fb.ref(fb.db, `rooms/${room.code}`), updates);
     }
@@ -564,7 +581,7 @@
             const pids = Object.keys(players);
             const roles = ["mafia", "doctor", "elder", "suicide"]; while (roles.length < pids.length) roles.push("civilian"); roles.length = pids.length; roles.sort(() => Math.random() - 0.5);
             const updated = {}; pids.forEach((pid, i) => { updated[pid] = { name: players[pid].name, role: roles[i], alive: true, score: 0 }; });
-            fb.update(fb.ref(fb.db, `rooms/${room.code}`), { phase: "reveal", activeNightRole: "mafia", mafiaTarget: null, doctorSave: null, suicidePendingId: null, gameOver: null, turnCounter: (room.turnCounter || 1) + 1, players: updated });
+            fb.update(fb.ref(fb.db, `rooms/${room.code}`), { phase: "reveal", activeNightRole: "mafia", mafiaTarget: null, doctorSave: null, dayVotes: {}, voteResolved: false, suicidePendingId: null, gameOver: null, turnCounter: (room.turnCounter || 1) + 1, players: updated });
           };
           return;
         }
@@ -631,23 +648,80 @@
           state.decoyTimerId = setTimeout(() => { advanceOnlineNight(room, { turnCounter: (room.turnCounter || 1) + 1 }); }, 3000);
         }
 
-        const aliveEntries = Object.entries(players).filter(([, p]) => p.alive);
-        const nightPrompt = room.activeNightRole === "mafia" ? "القاتل يختار ضحية الليل.." : room.activeNightRole === "doctor" ? "الدكتور يختار شخصاً لإنقاذه.." : "الشايب يفحص هوية لاعب..";
-        body.innerHTML = `<div class="center-card"><div style="font-size:54px;">${room.phase === "day" ? "☀️" : "😴"}</div><h2 style="margin:0;color:#7dd3fc;">${room.phase === "day" ? (room.dayAnnouncement || "وقت النهار والتصويت") : "وقت نوم.. غمّضوا عيونكم 😴"}</h2><p style="margin:0;font-size:12px;color:#94a3b8;">${room.phase === "day" ? "أدوار المطرودين مجهولة." : nightPrompt}</p>${room.phase === "day" && me.alive ? `<div class="stack">${aliveEntries.map(([pid, p]) => `<button type="button" class="btn btn-dark" data-vote="${pid}">تصويت لطرد ${p.name}</button>`).join("")}</div>` : ""}${isHost && room.phase === "day" ? `<button id="mfNightAgain" class="btn btn-gold" type="button">بدء ليل جديد 🌙</button>` : ""}</div>`;
-        body.querySelectorAll("[data-vote]").forEach((btn) => {
-          btn.onclick = async () => {
-            const targetId = btn.dataset.vote, target = players[targetId];
-            if (!target) return;
-            const simList = Object.entries(players).map(([pid, p]) => ({ ...p, alive: pid === targetId ? false : p.alive }));
-            const updates = { [`players/${targetId}/alive`]: false };
-            if (target.role === "suicide") { updates.suicidePendingId = targetId; updates.dayAnnouncement = `🤡 تم طرد ${target.name}.. ينتظر يختار من يطلع معه!`; }
-            else { updates.dayAnnouncement = `⚖️ تم طرد ${target.name} (دوره مجهول)`; const win = checkMafiaWinner(simList); if (win) { updates.phase = "gameover"; updates.gameOver = win; } }
-            await fb.update(fb.ref(fb.db, `rooms/${room.code}`), updates);
-          };
-        });
-        if (isHost && room.phase === "day") {
-          document.getElementById("mfNightAgain").onclick = () => fb.update(fb.ref(fb.db, `rooms/${room.code}`), { phase: "night", activeNightRole: "mafia", mafiaTarget: null, doctorSave: null, turnCounter: (room.turnCounter || 1) + 1 });
+        if (room.phase === "day_result") {
+          body.innerHTML = `
+            <div class="center-card">
+              <div style="font-size:52px;">☀️</div>
+              <div class="badge ok">نتيجة الليلة</div>
+              <h2 style="margin:0;color:#fcd34d;">${room.dayAnnouncement || "طلع الصباح!"}</h2>
+              <p style="margin:0;font-size:12px;color:#94a3b8;font-weight:800;">اختر القرار للجولة:</p>
+              ${isHost ? `
+                <div class="row2">
+                  <button id="mfGoVote" class="btn btn-emerald" type="button">🗳️ ننتقل للتصويت</button>
+                  <button id="mfSkipDay" class="btn btn-dark" type="button">⏭️ سكب (ليل جديد)</button>
+                </div>
+              ` : `<div style="color:#94a3b8;font-weight:800;">⏳ الهوست يختار: الانتقال للتصويت أو سكب...</div>`}
+            </div>
+          `;
+          if (isHost) {
+            document.getElementById("mfGoVote").onclick = () => fb.update(fb.ref(fb.db, `rooms/${room.code}`), { phase: "day_vote", dayVotes: {}, voteResolved: false });
+            document.getElementById("mfSkipDay").onclick = () => fb.update(fb.ref(fb.db, `rooms/${room.code}`), { phase: "night", activeNightRole: "mafia", mafiaTarget: null, doctorSave: null, turnCounter: (room.turnCounter || 1) + 1 });
+          }
+          return;
         }
+
+        if (room.phase === "day_vote") {
+          const aliveEntries = Object.entries(players).filter(([, p]) => p.alive);
+          const votesObj = room.dayVotes || {};
+          const myVote = votesObj[myPlayerId];
+          const votedCount = aliveEntries.filter(([pid]) => votesObj[pid]).length;
+          body.innerHTML = `
+            <div class="center-card">
+              <div class="badge ok">🗳️ وقت التصويت (${votedCount}/${aliveEntries.length})</div>
+              <h2 style="margin:0;color:#fcd34d;">اختر الشخص اللي تشك فيه أو اختر سكب</h2>
+              ${me.alive ? `
+                <div class="stack">
+                  ${aliveEntries.map(([pid, p]) => `<button type="button" class="btn ${myVote === pid ? "btn-emerald" : "btn-dark"}" data-vote="${pid}">تصويت ضد ${p.name}</button>`).join("")}
+                  <button type="button" class="btn ${myVote === SKIP_VOTE ? "btn-gold" : "btn-dark"}" data-vote="${SKIP_VOTE}">⏭️ سكب التصويت</button>
+                </div>
+                ${myVote ? `<div class="chosen-pill">اختيارك: ${myVote === SKIP_VOTE ? "سكب التصويت ⏭️" : players[myVote]?.name}</div>` : ""}
+              ` : `<div class="rules-box">👻 أنت خارج اللعبة — بانتظار تصويت الأحياء.</div>`}
+              ${isHost ? `<button id="mfFinishVote" class="btn btn-gold" type="button">فرز الأصوات الآن (${votedCount}/${aliveEntries.length})</button>` : ""}
+            </div>
+          `;
+          body.querySelectorAll("[data-vote]").forEach((btn) => {
+            btn.onclick = async () => {
+              const choice = btn.dataset.vote;
+              const nextVotes = { ...votesObj, [myPlayerId]: choice };
+              await fb.update(fb.ref(fb.db, `rooms/${room.code}/dayVotes`), { [myPlayerId]: choice });
+              const allVoted = aliveEntries.every(([pid]) => nextVotes[pid]);
+              if (allVoted && !room.voteResolved) {
+                await resolveOnlineDayVotes(room, nextVotes);
+              }
+            };
+          });
+          if (isHost) {
+            document.getElementById("mfFinishVote").onclick = () => resolveOnlineDayVotes(room, votesObj);
+          }
+          return;
+        }
+
+        if (room.phase === "day_after_vote") {
+          body.innerHTML = `
+            <div class="center-card">
+              <div style="font-size:52px;">⚖️</div>
+              <h2 style="margin:0;color:#fcd34d;">${room.dayAnnouncement || "انتهى التصويت"}</h2>
+              ${isHost ? `<button id="mfNightAgain" class="btn btn-gold" type="button">بدء ليل جديد 🌙</button>` : `<div style="color:#94a3b8;font-weight:800;">⏳ بانتظار الهوست يبدأ الليل الجديد...</div>`}
+            </div>
+          `;
+          if (isHost) {
+            document.getElementById("mfNightAgain").onclick = () => fb.update(fb.ref(fb.db, `rooms/${room.code}`), { phase: "night", activeNightRole: "mafia", mafiaTarget: null, doctorSave: null, dayVotes: {}, voteResolved: false, turnCounter: (room.turnCounter || 1) + 1 });
+          }
+          return;
+        }
+
+        const nightPrompt = room.activeNightRole === "mafia" ? "القاتل يختار ضحية الليل.." : room.activeNightRole === "doctor" ? "الدكتور يختار شخصاً لإنقاذه.." : "الشايب يفحص هوية لاعب..";
+        body.innerHTML = `<div class="center-card"><div style="font-size:54px;">😴</div><h2 style="margin:0;color:#7dd3fc;">وقت نوم.. غمّضوا عيونكم 😴</h2><p style="margin:0;font-size:12px;color:#94a3b8;">${nightPrompt}</p></div>`;
         return;
       }
 
@@ -740,12 +814,8 @@
           const nextRound = round + 1;
           const isDone = nextRound > HAIB_MAX_ROUNDS;
           await fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState`), {
-            ...gs,
-            submitted: {},
-            lastFinisher: players[myPlayerId]?.name || state.myName,
-            round: isDone ? HAIB_MAX_ROUNDS : nextRound,
-            letter: pick(LETTERS),
-            finished: isDone
+            ...gs, submitted: {}, lastFinisher: players[myPlayerId]?.name || state.myName,
+            round: isDone ? HAIB_MAX_ROUNDS : nextRound, letter: pick(LETTERS), finished: isDone
           });
           toast(`+${pts} وتم إنهاء الجولة!`);
         };
@@ -800,15 +870,8 @@
                   nextBets[pid] = avail[0] || 1;
                 });
                 await fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState`), {
-                  ...gs,
-                  round: round + 1,
-                  question: pick(AUTOBEES_Q),
-                  stage: "playing",
-                  turnIdx: 0,
-                  answers: {},
-                  bets: nextBets,
-                  usedBets: nextUsed,
-                  verdicts: {}
+                  ...gs, round: round + 1, question: pick(AUTOBEES_Q), stage: "playing", turnIdx: 0,
+                  answers: {}, bets: nextBets, usedBets: nextUsed, verdicts: {}
                 });
               }
             };
@@ -929,55 +992,14 @@
         let subMode = "play", splitA = 4, splitM1 = 0, splitM2 = 0, swapTargetP = 1;
         let msg = "أول صكة: 5 أوراق لكل لاعب — 4 كور في القاعدة.";
 
-        const checkRefillHands = () => {
-          if (players.every((p) => p.hand.length === 0)) {
-            dealCount = 4;
-            players.forEach((p) => { p.hand = dealHand(dealCount); });
-            toast("تم توزيع صكة جديدة (4 أوراق)");
-          }
-        };
-
-        const eatAt = (attackerIdx, targetPos, eatAllInPath = false, pathList = []) => {
-          const targets = eatAllInPath ? pathList : [targetPos];
-          let eatenCount = 0;
-          players.forEach((pl, pi) => {
-            if (pi === attackerIdx) return;
-            pl.marbles.forEach((m) => {
-              if (m.pos !== null && targets.includes(m.pos) && !m.protected) {
-                m.pos = null; m.protected = false; m.eaten += 1; eatenCount += 1;
-              }
-            });
-          });
-          return eatenCount;
-        };
-
-        const animateMarbleSteps = async (pi, mi, steps) => {
-          animating = true;
-          const marble = players[pi].marbles[mi];
-          const dir = steps >= 0 ? 1 : -1;
-          const count = Math.abs(steps);
-          const path = [];
-          for (let s = 1; s <= count; s++) {
-            marble.pos = (marble.pos + dir + TRACK_LEN) % TRACK_LEN;
-            path.push(marble.pos);
-            activeGlow = { pi, mi };
-            renderJackLocal();
-            await sleep(170);
-          }
-          activeGlow = null;
-          animating = false;
-          return path;
-        };
-
+        const checkRefillHands = () => { if (players.every((p) => p.hand.length === 0)) { dealCount = 4; players.forEach((p) => { p.hand = dealHand(dealCount); }); toast("تم توزيع صكة جديدة (4 أوراق)"); } };
+        const eatAt = (attackerIdx, targetPos, eatAllInPath = false, pathList = []) => { const targets = eatAllInPath ? pathList : [targetPos]; let eatenCount = 0; players.forEach((pl, pi) => { if (pi === attackerIdx) return; pl.marbles.forEach((m) => { if (m.pos !== null && targets.includes(m.pos) && !m.protected) { m.pos = null; m.protected = false; m.eaten += 1; eatenCount += 1; } }); }); return eatenCount; };
+        const animateMarbleSteps = async (pi, mi, steps) => { animating = true; const marble = players[pi].marbles[mi]; const dir = steps >= 0 ? 1 : -1; const count = Math.abs(steps); const path = []; for (let s = 1; s <= count; s++) { marble.pos = (marble.pos + dir + TRACK_LEN) % TRACK_LEN; path.push(marble.pos); activeGlow = { pi, mi }; renderJackLocal(); await sleep(170); } activeGlow = null; animating = false; return path; };
         const hasOpponentAction = (hand) => hand.some((c) => c.r === "5" || c.r === "10" || (c.r === "Q" && (c.s === "♥" || c.s === "♦")));
 
         const renderJackLocal = () => {
-          const p = players[turnIdx];
-          const rightIdx = (turnIdx + 1) % players.length;
-          const rightPlayer = players[rightIdx];
-          const hasProtectedBaseMarble = p.marbles.some((m) => m.pos !== null && m.protected);
+          const p = players[turnIdx], rightIdx = (turnIdx + 1) % players.length, rightPlayer = players[rightIdx], hasProtectedBaseMarble = p.marbles.some((m) => m.pos !== null && m.protected);
           document.getElementById("focusBadge").textContent = `${teamMode === "teams" ? "فرق" : "فردي"} | دور: ${p.name}`;
-
           const teamBar = teamMode === "teams" ? `<div class="row2"><div class="chosen-pill">فريق أ (الأزرق + الأسود): ${players[0].marbles.reduce((a, m) => a + m.eaten, 0) + players[2].marbles.reduce((a, m) => a + m.eaten, 0)} أكل</div><div class="chosen-pill">فريق ب (الأبيض + الأخضر): ${players[1].marbles.reduce((a, m) => a + m.eaten, 0) + players[3].marbles.reduce((a, m) => a + m.eaten, 0)} أكل</div></div>` : "";
           const statsGrid = `<div class="corner-stats">${players.map((pl, i) => { const inBase = pl.marbles.filter((m) => m.pos === null).length; const onTrack = pl.marbles.filter((m) => m.pos !== null).length; const eatenSum = pl.marbles.reduce((acc, m) => acc + m.eaten, 0); return `<div class="c-stat ${i === turnIdx ? "active-p" : ""}"><div><span style="color:${pl.color === "#0f172a" ? "#94a3b8" : pl.color};">● ${pl.name}</span><div style="color:#94a3b8;font-size:11px;">مسار: ${onTrack} | أكل: ${eatenSum}</div></div><div class="base-sq">${inBase}</div></div>`; }).join("")}</div>`;
 
@@ -1038,10 +1060,40 @@
             clearInterval(state.timerId);
             if (mode === "gameover" && gameOverInfo) { body.innerHTML = `<div class="center-card"><div style="font-size:56px;">🏆</div><h2 style="margin:0;color:#fcd34d;">${gameOverInfo.title}</h2><p style="margin:0;color:#cbd5e1;font-weight:800;">${gameOverInfo.reason}</p><button id="mfReplayLocal" class="btn btn-emerald" type="button">قيم جديد 🔄</button></div>`; document.getElementById("mfReplayLocal").onclick = () => { players = resetRoles(); mode = "reveal"; idx = 0; hidden = true; step = 0; mafiaTarget = null; doctorSave = null; suicidePickMode = false; elderInspected = null; note = ""; gameOverInfo = null; renderMafiaLocal(); }; return; }
             if (mode === "reveal") { const p = players[idx]; if (hidden) { body.innerHTML = `<div class="center-card"><div style="font-size:48px;">📱</div><h2 style="margin:0;color:#fcd34d;">عط الجوال لـ: ${p.name}</h2><button id="mfShow" class="btn btn-emerald" type="button">فتح</button></div>`; document.getElementById("mfShow").onclick = () => { hidden = false; renderMafiaLocal(); }; } else { body.innerHTML = `<div class="center-card"><div class="badge ok">${p.name}</div><h2 style="margin:0;color:#fcd34d;">دورك: ${roleLabel(p.role)}</h2><div class="rules-box">${roleGuide(p.role)}</div><button id="mfHide" class="btn btn-gold" type="button">${idx < players.length - 1 ? "التالي" : "ابدأ"}</button></div>`; document.getElementById("mfHide").onclick = () => { if (idx < players.length - 1) { idx += 1; hidden = true; } else { mode = "night"; step = 0; hidden = true; } renderMafiaLocal(); }; } return; }
-            if (suicidePickMode) { vibrateTurn(); let chosenSuicide = null; const drawSuicideLocal = () => { body.innerHTML = `<div class="center-card"><div class="badge" style="border-color:#f87171;color:#fca5a5;">🤡 تفعل دور المنتحر!</div><h2 style="margin:0;color:#fcd34d;">اختر لاعباً يطلع معك (إلزامي)</h2><div class="stack">${players.filter((p) => p.alive).map((p) => `<button type="button" class="btn ${chosenSuicide === p.name ? "btn-emerald" : "btn-dark"}" data-sp="${p.name}">${p.name}</button>`).join("")}</div>${chosenSuicide ? `<div class="chosen-pill">اخترت: ${chosenSuicide}</div>` : ""}<button id="mfSuicideOk" class="btn btn-red" style="width:100%;" type="button" ${chosenSuicide ? "" : "disabled"}>تأكيد الإخراج</button></div>`; body.querySelectorAll("[data-sp]").forEach((btn) => { btn.onclick = () => { chosenSuicide = btn.dataset.sp; drawSuicideLocal(); }; }); document.getElementById("mfSuicideOk").onclick = () => { const v = players.find((p) => p.name === chosenSuicide); if (v) { v.alive = false; note = `🤡 المنتحر أخذ معه ${v.name} (دوره مجهول)`; } suicidePickMode = false; const win = checkMafiaWinner(players); if (win) { gameOverInfo = win; mode = "gameover"; } renderMafiaLocal(); }; }; drawSuicideLocal(); return; }
-            if (mode === "night") { const activeRole = NIGHT_ORDER[step]; const holder = players.find((p) => p.alive && p.role === activeRole); const finishStep = () => { elderInspected = null; if (step < NIGHT_ORDER.length - 1) { step += 1; hidden = true; renderMafiaLocal(); } else { if (mafiaTarget && mafiaTarget !== doctorSave) { const v = players.find((p) => p.name === mafiaTarget); if (v) { v.alive = false; note = `☀️ طلع الصباح.. اختفى ${v.name} (دوره مجهول)`; } } else note = "☀️ طلع الصباح.. لم يتأذّ أحد!"; const win = checkMafiaWinner(players); if (win) { gameOverInfo = win; mode = "gameover"; } else mode = "day"; renderMafiaLocal(); } }; if (elderInspected) { body.innerHTML = `<div class="center-card"><div class="badge ok">نتيجة فحص الشايب</div><div style="font-size:52px;">🔍</div><h2 style="margin:0;color:#fcd34d;">${elderInspected.name}</h2><div class="chosen-pill" style="font-size:16px;">دوره: ${roleLabel(elderInspected.role)}</div><button id="mfElderCont" class="btn btn-gold" type="button">متابعة</button></div>`; document.getElementById("mfElderCont").onclick = finishStep; return; } const assignTarget = holder || pick(players.filter((p) => p.alive)) || players[0]; if (hidden) { body.innerHTML = `<div class="center-card"><div style="font-size:48px;">📱</div><h2 style="margin:0;color:#fcd34d;">عط الجوال لـ: ${assignTarget.name}</h2><button id="mfOpenRole" class="btn btn-emerald" type="button">فتح</button></div>`; document.getElementById("mfOpenRole").onclick = () => { if (!holder) startDecoyForStep(finishStep); else { hidden = false; renderMafiaLocal(); } }; return; } const candidates = players.filter((p) => p.alive && !(activeRole === "mafia" && p.name === holder.name)); const prompt = activeRole === "mafia" ? "🔪 اختر ضحية الليل (لا يمكنك قتل نفسك)" : activeRole === "doctor" ? "🩺 اختر شخصاً لحمايته" : "🔍 اختر لاعباً لفحص هويته"; let chosen = null; const drawNightPick = () => { body.innerHTML = `<div class="center-card"><div class="badge ok">${holder.name} — ${roleLabel(activeRole)}</div><h2 style="margin:0;color:#fcd34d;">${prompt}</h2><div class="rules-box">${roleGuide(activeRole)}</div><div class="stack">${candidates.map((p) => `<button type="button" class="btn ${chosen === p.name ? "btn-emerald" : "btn-dark"}" data-nt="${p.name}">${p.name}</button>`).join("")}</div>${chosen ? `<div class="chosen-pill">اخترت: ${chosen}</div>` : ""}<button id="mfDoneRole" class="btn btn-gold" type="button" ${chosen ? "" : "disabled"}>تأكيد</button></div>`; body.querySelectorAll("[data-nt]").forEach((btn) => { btn.onclick = () => { chosen = btn.dataset.nt; drawNightPick(); }; }); document.getElementById("mfDoneRole").onclick = () => { if (!chosen) return; if (activeRole === "mafia") { mafiaTarget = chosen; finishStep(); } else if (activeRole === "doctor") { doctorSave = chosen; finishStep(); } else { elderInspected = players.find((p) => p.name === chosen) || null; renderMafiaLocal(); } }; }; drawNightPick(); return; }
-            if (mode === "voting") { const voter = voteQueue[voteIdx]; if (voteHidden) { body.innerHTML = `<div class="center-card"><div class="badge ok">دور التصويت (${voteIdx + 1}/${voteQueue.length})</div><div style="font-size:48px;">📱</div><h2 style="margin:0;color:#fcd34d;">عط الجوال لـ: ${voter.name}</h2><button id="vtOpen" class="btn btn-emerald" type="button">فتح للتصويت</button></div>`; document.getElementById("vtOpen").onclick = () => { voteHidden = false; voteChoice = null; renderMafiaLocal(); }; return; } const targets = players.filter((p) => p.alive); body.innerHTML = `<div class="center-card"><div class="badge ok">يصوّت الآن: ${voter.name}</div><h2 style="margin:0;color:#fcd34d;">اختر من تطرده (إلزامي)</h2><div class="stack">${targets.map((p) => `<button type="button" class="btn ${voteChoice === p.name ? "btn-emerald" : "btn-dark"}" data-vc="${p.name}">${p.name}</button>`).join("")}</div>${voteChoice ? `<div class="chosen-pill">صوتك على: ${voteChoice}</div>` : ""}<button id="vtSubmit" class="btn btn-gold" type="button" ${voteChoice ? "" : "disabled"}>تأكيد الصوت</button></div>`; body.querySelectorAll("[data-vc]").forEach((btn) => { btn.onclick = () => { voteChoice = btn.dataset.vc; renderMafiaLocal(); }; }); document.getElementById("vtSubmit").onclick = () => { if (!voteChoice) return; votesMap[voter.name] = voteChoice; if (voteIdx < voteQueue.length - 1) { voteIdx += 1; voteHidden = true; renderMafiaLocal(); return; } const tally = {}; Object.values(votesMap).forEach((t) => { tally[t] = (tally[t] || 0) + 1; }); const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]); if (!sorted.length || (sorted[1] && sorted[1][1] === sorted[0][1])) { note = "⚖️ تعادل في التصويت! لم يُطرد أحد."; mode = "day"; } else { const target = players.find((p) => p.name === sorted[0][0]); if (target) { target.alive = false; if (target.role === "suicide") { note = `🤡 تم طرد ${target.name} بتصويت الأغلبية!`; suicidePickMode = true; } else { note = `⚖️ تم طرد ${target.name} (دوره مجهول)`; const win = checkMafiaWinner(players); if (win) { gameOverInfo = win; mode = "gameover"; } else mode = "day"; } } } renderMafiaLocal(); }; return; }
-            body.innerHTML = `<div class="center-card"><div class="badge ok">☀️ النهار</div><div style="font-size:15px;color:#fde68a;font-weight:900;">${note}</div><button id="mfStartVote" class="btn btn-emerald" type="button">ابدأ التصويت بالدور 🗳️</button><button id="mfNewNight" class="btn btn-gold" type="button">بدء ليل جديد 🌙</button></div>`;
+            if (suicidePickMode) { vibrateTurn(); let chosenSuicide = null; const drawSuicideLocal = () => { body.innerHTML = `<div class="center-card"><div class="badge" style="border-color:#f87171;color:#fca5a5;">🤡 تفعل دور المنتحر!</div><h2 style="margin:0;color:#fcd34d;">اختر لاعباً يطلع معك (إلزامي)</h2><div class="stack">${players.filter((p) => p.alive).map((p) => `<button type="button" class="btn ${chosenSuicide === p.name ? "btn-emerald" : "btn-dark"}" data-sp="${p.name}">${p.name}</button>`).join("")}</div>${chosenSuicide ? `<div class="chosen-pill">اخترت: ${chosenSuicide}</div>` : ""}<button id="mfSuicideOk" class="btn btn-red" style="width:100%;" type="button" ${chosenSuicide ? "" : "disabled"}>تأكيد الإخراج</button></div>`; body.querySelectorAll("[data-sp]").forEach((btn) => { btn.onclick = () => { chosenSuicide = btn.dataset.sp; drawSuicideLocal(); }; }); document.getElementById("mfSuicideOk").onclick = () => { const v = players.find((p) => p.name === chosenSuicide); if (v) { v.alive = false; note = `🤡 المنتحر أخذ معه ${v.name} (دوره مجهول)`; } suicidePickMode = false; const win = checkMafiaWinner(players); if (win) { gameOverInfo = win; mode = "gameover"; } else mode = "after_vote"; renderMafiaLocal(); }; }; drawSuicideLocal(); return; }
+            if (mode === "night") { const activeRole = NIGHT_ORDER[step]; const holder = players.find((p) => p.alive && p.role === activeRole); const finishStep = () => { elderInspected = null; if (step < NIGHT_ORDER.length - 1) { step += 1; hidden = true; renderMafiaLocal(); } else { if (mafiaTarget && mafiaTarget !== doctorSave) { const v = players.find((p) => p.name === mafiaTarget); if (v) { v.alive = false; note = `☀️ طلع الصباح.. مات ${v.name} في الليل (دوره مجهول)`; } } else if (mafiaTarget && mafiaTarget === doctorSave) { note = `🩺 طلع الصباح.. الدكتور أنقذ ${doctorSave} من الموت!`; } else note = "☀️ طلع الصباح.. لم يتأذّ أحد!"; const win = checkMafiaWinner(players); if (win) { gameOverInfo = win; mode = "gameover"; } else mode = "day"; renderMafiaLocal(); } }; if (elderInspected) { body.innerHTML = `<div class="center-card"><div class="badge ok">نتيجة فحص الشايب</div><div style="font-size:52px;">🔍</div><h2 style="margin:0;color:#fcd34d;">${elderInspected.name}</h2><div class="chosen-pill" style="font-size:16px;">دوره: ${roleLabel(elderInspected.role)}</div><button id="mfElderCont" class="btn btn-gold" type="button">متابعة</button></div>`; document.getElementById("mfElderCont").onclick = finishStep; return; } const assignTarget = holder || pick(players.filter((p) => p.alive)) || players[0]; if (hidden) { body.innerHTML = `<div class="center-card"><div style="font-size:48px;">📱</div><h2 style="margin:0;color:#fcd34d;">عط الجوال لـ: ${assignTarget.name}</h2><button id="mfOpenRole" class="btn btn-emerald" type="button">فتح</button></div>`; document.getElementById("mfOpenRole").onclick = () => { if (!holder) startDecoyForStep(finishStep); else { hidden = false; renderMafiaLocal(); } }; return; } const candidates = players.filter((p) => p.alive && !(activeRole === "mafia" && p.name === holder.name)); const prompt = activeRole === "mafia" ? "🔪 اختر ضحية الليل (لا يمكنك قتل نفسك)" : activeRole === "doctor" ? "🩺 اختر شخصاً لحمايته" : "🔍 اختر لاعباً لفحص هويته"; let chosen = null; const drawNightPick = () => { body.innerHTML = `<div class="center-card"><div class="badge ok">${holder.name} — ${roleLabel(activeRole)}</div><h2 style="margin:0;color:#fcd34d;">${prompt}</h2><div class="rules-box">${roleGuide(activeRole)}</div><div class="stack">${candidates.map((p) => `<button type="button" class="btn ${chosen === p.name ? "btn-emerald" : "btn-dark"}" data-nt="${p.name}">${p.name}</button>`).join("")}</div>${chosen ? `<div class="chosen-pill">اخترت: ${chosen}</div>` : ""}<button id="mfDoneRole" class="btn btn-gold" type="button" ${chosen ? "" : "disabled"}>تأكيد</button></div>`; body.querySelectorAll("[data-nt]").forEach((btn) => { btn.onclick = () => { chosen = btn.dataset.nt; drawNightPick(); }; }); document.getElementById("mfDoneRole").onclick = () => { if (!chosen) return; if (activeRole === "mafia") { mafiaTarget = chosen; finishStep(); } else if (activeRole === "doctor") { doctorSave = chosen; finishStep(); } else { elderInspected = players.find((p) => p.name === chosen) || null; renderMafiaLocal(); } }; }; drawNightPick(); return; }
+            if (mode === "voting") {
+              const voter = voteQueue[voteIdx];
+              if (voteHidden) { body.innerHTML = `<div class="center-card"><div class="badge ok">دور التصويت (${voteIdx + 1}/${voteQueue.length})</div><div style="font-size:48px;">📱</div><h2 style="margin:0;color:#fcd34d;">عط الجوال لـ: ${voter.name}</h2><button id="vtOpen" class="btn btn-emerald" type="button">فتح للتصويت</button></div>`; document.getElementById("vtOpen").onclick = () => { voteHidden = false; voteChoice = null; renderMafiaLocal(); }; return; }
+              const targets = players.filter((p) => p.alive);
+              body.innerHTML = `<div class="center-card"><div class="badge ok">يصوّت الآن: ${voter.name}</div><h2 style="margin:0;color:#fcd34d;">اختر الشخص اللي تشك فيه أو اختر سكب</h2><div class="stack">${targets.map((p) => `<button type="button" class="btn ${voteChoice === p.name ? "btn-emerald" : "btn-dark"}" data-vc="${p.name}">تصويت ضد ${p.name}</button>`).join("")}<button type="button" class="btn ${voteChoice === SKIP_VOTE ? "btn-gold" : "btn-dark"}" data-vc="${SKIP_VOTE}">⏭️ سكب التصويت</button></div>${voteChoice ? `<div class="chosen-pill">اختيارك: ${voteChoice === SKIP_VOTE ? "سكب التصويت ⏭️" : voteChoice}</div>` : ""}<button id="vtSubmit" class="btn btn-gold" type="button" ${voteChoice ? "" : "disabled"}>تأكيد الاختيار</button></div>`;
+              body.querySelectorAll("[data-vc]").forEach((btn) => { btn.onclick = () => { voteChoice = btn.dataset.vc; renderMafiaLocal(); }; });
+              document.getElementById("vtSubmit").onclick = () => {
+                if (!voteChoice) return;
+                votesMap[voter.name] = voteChoice;
+                if (voteIdx < voteQueue.length - 1) { voteIdx += 1; voteHidden = true; renderMafiaLocal(); return; }
+                const res = tallyVotesWithSkip(Object.values(votesMap));
+                if (res.type === "skip") {
+                  note = res.reason;
+                  mode = "after_vote";
+                } else {
+                  const target = players.find((p) => p.name === res.target);
+                  if (target) {
+                    target.alive = false;
+                    if (target.role === "suicide") { note = `🤡 تم طرد ${target.name} بتصويت الأغلبية!`; suicidePickMode = true; }
+                    else { note = `⚖️ تم طرد ${target.name} (دوره مجهول)`; const win = checkMafiaWinner(players); if (win) { gameOverInfo = win; mode = "gameover"; } else mode = "after_vote"; }
+                  }
+                }
+                renderMafiaLocal();
+              };
+              return;
+            }
+            if (mode === "after_vote") {
+              body.innerHTML = `<div class="center-card"><div class="badge ok">⚖️ نتيجة التصويت</div><div style="font-size:16px;color:#fde68a;font-weight:900;">${note}</div><button id="mfNewNightAfter" class="btn btn-gold" type="button">بدء ليل جديد 🌙</button></div>`;
+              document.getElementById("mfNewNightAfter").onclick = () => { mode = "night"; step = 0; mafiaTarget = null; doctorSave = null; elderInspected = null; hidden = true; renderMafiaLocal(); };
+              return;
+            }
+            body.innerHTML = `<div class="center-card"><div class="badge ok">☀️ نتيجة الليلة</div><div style="font-size:16px;color:#fde68a;font-weight:900;">${note}</div><p style="margin:0;font-size:12px;color:#94a3b8;font-weight:800;">اختر القرار للجولة:</p><div class="row2"><button id="mfStartVote" class="btn btn-emerald" type="button">🗳️ ننتقل للتصويت</button><button id="mfNewNight" class="btn btn-dark" type="button">⏭️ سكب (ليل جديد)</button></div></div>`;
             document.getElementById("mfStartVote").onclick = startVotingTurns;
             document.getElementById("mfNewNight").onclick = () => { mode = "night"; step = 0; mafiaTarget = null; doctorSave = null; elderInspected = null; hidden = true; renderMafiaLocal(); };
           };
@@ -1158,7 +1210,7 @@
         const pids = Object.keys(room.players || {});
         const roles = ["mafia", "doctor", "elder", "suicide"]; while (roles.length < pids.length) roles.push("civilian"); roles.length = pids.length; roles.sort(() => Math.random() - 0.5);
         const updated = {}; pids.forEach((pid, i) => { updated[pid] = { name: room.players[pid].name, role: roles[i], alive: true, score: 0 }; });
-        return fb.update(fb.ref(fb.db, `rooms/${room.code}`), { status: "playing", phase: "reveal", activeNightRole: "mafia", mafiaTarget: null, doctorSave: null, suicidePendingId: null, gameOver: null, turnCounter: (room.turnCounter || 1) + 1, players: updated });
+        return fb.update(fb.ref(fb.db, `rooms/${room.code}`), { status: "playing", phase: "reveal", activeNightRole: "mafia", mafiaTarget: null, doctorSave: null, dayVotes: {}, voteResolved: false, suicidePendingId: null, gameOver: null, turnCounter: (room.turnCounter || 1) + 1, players: updated });
       }
       await fb.update(fb.ref(fb.db, `rooms/${room.code}`), { status: "playing", gameState: initState(room.game, room.players, room.teamMode) });
     };

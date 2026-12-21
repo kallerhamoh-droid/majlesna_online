@@ -69,8 +69,9 @@
     .c-stat { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #020617; border: 1px solid #1e293b; border-radius: 14px; padding: 8px 12px; font-size: 12px; font-weight: 800; }
     .c-stat.active-p { border-color: #fbbf24; background: rgba(245, 158, 11, 0.12); }
     .base-sq { width: 34px; height: 34px; border-radius: 8px; border: 2px solid #fbbf24; background: #0f172a; color: #fde68a; display: grid; place-items: center; font-size: 15px; font-weight: 900; flex-shrink: 0; }
-    .yard-box { background: #020617; border: 1px solid #334155; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .yard-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .corners-yard { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .corner-yard-card { background: #020617; border: 1px solid #334155; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .corner-yard-card.active { border-color: #fbbf24; background: rgba(245, 158, 11, 0.12); }
     .yard-balls { display: flex; gap: 6px; align-items: center; }
     .yard-ball { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #f8fafc; display: inline-grid; place-items: center; font-size: 10px; font-weight: 900; }
     .yard-ball.empty { background: transparent; border-style: dashed; border-color: #475569; color: #64748b; }
@@ -200,7 +201,7 @@
       <h3 style="margin:0;color:#fcd34d;">📜 قوانين الجوكارو</h3>
       <div class="rules-box">
         • <b>التوزيع:</b> أول صكة <b>5 أوراق</b>، ومن بعدها <b>4 أوراق</b>. لكل لاعب <b>4 كور</b> تبدأ في قاعدته.<br>
-        • <b>إخراج الكور:</b> تطلع الكورة من خانة القاعدة الخاصة بلونك (بـ A أو K، أو زر إخراج سريع للتجربة/القاعدة).<br>
+        • <b>إخراج الكور:</b> تطلع الكورة من خانة القاعدة الخاصة بلونك (بـ A أو K، أو زر إخراج من الزاوية).<br>
         • <b>قفل إنزال الكرات:</b> ممنوع إنزال كورة جديدة من القاعدة إلا بعد تحريك الكورة اللي نزلتها أول.<br>
         • <b>حماية القاعدة:</b> ممنوع تبديل بالولد الأسود (J) مع كورة داخل قاعدتها، واللعبة بدون جوكر.
       </div>
@@ -220,7 +221,7 @@
       { id: "haib", icon: "✍️", title: "إنسان حيوان جماد نبات بلاد", desc: "10 جولات، إنهاء فوري للجولة بمجرد تسليم أول لاعب، ومنصة ترتيب الأول والثاني والثالث." },
       { id: "autobees", icon: "🚌", title: "أتوبيس كومبليت", desc: "أكثر من 70 سؤال مفتوح للتفكير والتميز، تحكم القائد، ترتيب بعد كل جولة (10 جولات)، وإعادة." },
       { id: "salfah", icon: "🤫", title: "برا السالفة", desc: "أقسام متجددة، أسئلة بين اللاعبين، تصويت، وتخمين السالفة من 8 خيارات." },
-      { id: "jackaroo", icon: "♟️", title: "جوكارو", desc: "طاولة خشبية مثمّنة مطابقة للصورة، إخراج الكور من القواعد مباشرة، فردي أو فرق (2 ضد 2)." },
+      { id: "jackaroo", icon: "♟️", title: "جوكارو", desc: "طاولة خشبية مثمّنة بأذرع للداخل، 4 زوايا لإخراج الكور، فردي أو فرق (2 ضد 2)." },
       { id: "bingo", icon: "🔢", title: "بنقو", desc: "شبكة 5×5 تفاعلية بأرقام عشوائية مع كشف الفوز التلقائي." }
     ];
 
@@ -422,7 +423,7 @@
       document.getElementById(id).classList.add("active");
     };
 
-    // طاولة جوكارو مطابقة للصورة الثانية (لوح مثمن + أذرع X + 4 قواعد واضحة + مركز ورق)
+    // طاولة جوكارو: أذرع للداخل نحو المركز + صفوف الكور الأربعة في اتجاهها الصحيح
     function renderJackWoodSVG(players, activeGlow = null) {
       const cx = 230, cy = 230;
       const oct = "138,12 322,12 448,138 448,322 322,448 138,448 12,322 12,138";
@@ -433,38 +434,43 @@
         { angle: Math.PI, color: "#22c55e", label: "خ", startIdx: 54 }
       ];
 
-      // نقاط المسار المتفرعة على شكل X (أقرب للصورة الثانية)
       const armDots = arms.map((arm) => {
         const ux = Math.cos(arm.angle), uy = Math.sin(arm.angle);
         const px = -uy, py = ux;
         const branchDots = [];
-        for (let step = 1; step <= 7; step++) {
-          const d = 66 + step * 17;
-          const spread = 14 + step * 5.2;
+        for (let step = 0; step < 7; step++) {
+          const d = 194 - step * 16;
+          const spread = 24 + step * 5.2;
           const xL = cx + ux * d - px * spread, yL = cy + uy * d - py * spread;
           const xR = cx + ux * d + px * spread, yR = cy + uy * d + py * spread;
-          branchDots.push(`<circle cx="${xL.toFixed(1)}" cy="${yL.toFixed(1)}" r="6.2" fill="#e6cfa5" stroke="#2c180f" stroke-width="1.2"/>`);
-          branchDots.push(`<circle cx="${xR.toFixed(1)}" cy="${yR.toFixed(1)}" r="6.2" fill="#e6cfa5" stroke="#2c180f" stroke-width="1.2"/>`);
+          branchDots.push(`<circle cx="${xL.toFixed(1)}" cy="${yL.toFixed(1)}" r="6.1" fill="#e6cfa5" stroke="#2c180f" stroke-width="1.2"/>`);
+          branchDots.push(`<circle cx="${xR.toFixed(1)}" cy="${yR.toFixed(1)}" r="6.1" fill="#e6cfa5" stroke="#2c180f" stroke-width="1.2"/>`);
         }
-        // صف الكور الأربعة لكل لون + أرقام 3 6 9 12
-        const homeBalls = [0, 1, 2, 3].map((k) => {
-          const d = 76 + k * 19;
+
+        const homeLane = [0, 1, 2, 3].map((k) => {
+          const d = 132 - k * 15;
           const x = cx + ux * d, y = cy + uy * d;
-          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.2" fill="${arm.color}" stroke="#f8fafc" stroke-width="1.6"/>`;
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.4" fill="#3a2216" stroke="#e6cfa5" stroke-width="1.4"/>`;
         }).join("");
-        const nums = [1, 2, 3, 4].map((k) => {
-          const d = 76 + (k - 1) * 19;
-          const x = cx + ux * d + px * 18, y = cy + uy * d + py * 18;
-          return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#f3e2c2">${k * 3}</text>`;
+
+        const pl = players?.[arm.startIdx / 18];
+        const homeBalls = [0, 1, 2, 3].map((k) => {
+          const offset = (k - 1.5) * 20;
+          const d = 166;
+          const x = cx + ux * d + px * offset;
+          const y = cy + uy * d + py * offset;
+          const inBase = pl ? pl.marbles[k]?.pos === null : true;
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.8" fill="${inBase ? arm.color : "#23140d"}" stroke="#f8fafc" stroke-width="1.5"/>`;
         }).join("");
-        return branchDots.join("") + homeBalls + nums;
+
+        return branchDots.join("") + homeLane + homeBalls;
       }).join("");
 
       const outerRing = Array.from({ length: TRACK_LEN }, (_, i) => {
         const ang = (i / TRACK_LEN) * Math.PI * 2 - Math.PI / 2;
-        const r = 198;
+        const r = 204;
         const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
-        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#e6cfa5" opacity="0.72"/>`;
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6" fill="#e6cfa5" opacity="0.72"/>`;
       }).join("");
 
       const pawns = (players || []).flatMap((p, pi) =>
@@ -472,7 +478,7 @@
           .filter((m) => m.pos !== null && m.pos !== undefined)
           .map((m, mi) => {
             const ang = ((m.pos % TRACK_LEN) / TRACK_LEN) * Math.PI * 2 - Math.PI / 2;
-            const x = cx + Math.cos(ang) * 198, y = cy + Math.sin(ang) * 198;
+            const x = cx + Math.cos(ang) * 204, y = cy + Math.sin(ang) * 204;
             const glowing = activeGlow && activeGlow.pi === pi && activeGlow.mi === mi;
             return `<g class="${glowing ? "marble-glow" : ""}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${glowing ? 12.5 : 9.5}" fill="${p.color}" stroke="${glowing ? "#fef08a" : "#fff"}" stroke-width="2.5"/><text x="${x.toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="900" fill="${p.color === "#f8fafc" ? "#0f172a" : "#fff"}">${p.label}</text></g>`;
           })
@@ -489,13 +495,11 @@
               </radialGradient>
             </defs>
             <polygon points="${oct}" fill="url(#jackBoardGrad)" stroke="#b68d5c" stroke-width="5"/>
-            <!-- مقابض اللوح العلوية والسفلية -->
             <rect x="192" y="24" width="76" height="14" rx="7" fill="#efe0c6" opacity="0.92"/>
             <rect x="192" y="422" width="76" height="14" rx="7" fill="#efe0c6" opacity="0.92"/>
             ${outerRing}
             ${armDots}
-            <!-- دائرة الورق في المنتصف -->
-            <circle cx="${cx}" cy="${cy}" r="50" fill="#d9c3a3" stroke="#5a3825" stroke-width="4"/>
+            <circle cx="${cx}" cy="${cy}" r="48" fill="#d9c3a3" stroke="#5a3825" stroke-width="4"/>
             <rect x="206" y="201" width="32" height="46" rx="4" transform="rotate(-12 222 224)" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
             <rect x="224" y="205" width="32" height="46" rx="4" transform="rotate(14 240 228)" fill="#fff" stroke="#334155" stroke-width="1.5"/>
             <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="10" font-weight="900" fill="#1e1009">72</text>
@@ -993,28 +997,27 @@
           { name: "الأسود", team: "فريق أ", color: "#0f172a", label: "س", homeStart: 36, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) },
           { name: "الأخضر", team: "فريق ب", color: "#22c55e", label: "خ", homeStart: 54, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) }
         ];
-        let teamMode = "solo", dealCount = 5, turnIdx = 0, sel = 0, hidden = true, animating = false, activeGlow = null, msg = "أول صكة: 5 أوراق لكل لاعب — طلع الكور من قواعدها مباشرة.";
+        let teamMode = "solo", dealCount = 5, turnIdx = 0, sel = 0, hidden = true, animating = false, activeGlow = null, msg = "أول صكة: 5 أوراق لكل لاعب — طلع الكور من الزوايا مباشرة.";
         const checkRefillHands = () => { if (players.every((p) => p.hand.length === 0)) { dealCount = 4; players.forEach((p) => { p.hand = dealHand(dealCount); }); toast("تم توزيع صكة جديدة (4 أوراق)"); } };
         const eatAt = (attackerIdx, targetPos, eatAllInPath = false, pathList = []) => { const targets = eatAllInPath ? pathList : [targetPos]; let eatenCount = 0; players.forEach((pl, pi) => { if (pi === attackerIdx) return; pl.marbles.forEach((m) => { if (m.pos !== null && targets.includes(m.pos) && !m.protected) { m.pos = null; m.protected = false; m.eaten += 1; eatenCount += 1; } }); }); return eatenCount; };
         const animateMarbleSteps = async (pi, mi, steps) => { animating = true; const marble = players[pi].marbles[mi], dir = steps >= 0 ? 1 : -1, count = Math.abs(steps), path = []; for (let s = 1; s <= count; s++) { marble.pos = (marble.pos + dir + TRACK_LEN) % TRACK_LEN; path.push(marble.pos); activeGlow = { pi, mi }; renderJackLocal(); await sleep(170); } activeGlow = null; animating = false; return path; };
 
         const renderYardControls = () => `
-          <div class="yard-box">
-            <div style="font-size:12px;font-weight:900;color:#fcd34d;text-align:right;">🎯 قواعد الكور (اضغط "إخراج كورة" من خانة اللاعب مباشرة)</div>
+          <div class="corners-yard">
             ${players.map((pl, pi) => {
               const inBase = pl.marbles.filter((m) => m.pos === null).length;
               const hasProtected = pl.marbles.some((m) => m.pos !== null && m.protected);
               const isTurn = pi === turnIdx;
               return `
-                <div class="yard-row">
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <span class="yard-ball" style="background:${pl.color};color:${pl.color === "#f8fafc" ? "#0f172a" : "#fff"};">${pl.label}</span>
-                    <span style="font-size:12px;font-weight:900;">${pl.name}</span>
-                    <div class="yard-balls">
-                      ${[0,1,2,3].map((k) => `<span class="yard-ball ${k < inBase ? "" : "empty"}" style="${k < inBase ? `background:${pl.color};color:${pl.color === "#f8fafc" ? "#0f172a" : "#fff"};` : ""}">${k < inBase ? "●" : "×"}</span>`).join("")}
-                    </div>
+                <div class="corner-yard-card ${isTurn ? "active" : ""}">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                    <span style="font-size:12px;font-weight:900;color:${pl.color === "#0f172a" ? "#cbd5e1" : pl.color};">● ${pl.name}</span>
+                    <span class="badge">${inBase}/4</span>
                   </div>
-                  <button type="button" class="btn btn-gold" style="width:auto;padding:6px 12px;font-size:11px;" data-launch="${pi}" ${isTurn && inBase > 0 && !hasProtected && !animating ? "" : "disabled"}>🚀 إخراج كورة</button>
+                  <div class="yard-balls">
+                    ${[0,1,2,3].map((k) => `<span class="yard-ball ${k < inBase ? "" : "empty"}" style="${k < inBase ? `background:${pl.color};color:${pl.color === "#f8fafc" ? "#0f172a" : "#fff"};` : ""}">${k < inBase ? "●" : "×"}</span>`).join("")}
+                  </div>
+                  <button type="button" class="btn btn-gold" style="padding:6px 10px;font-size:11px;" data-launch="${pi}" ${isTurn && inBase > 0 && !hasProtected && !animating ? "" : "disabled"}>🚀 طلع كورة من الزاوية</button>
                 </div>
               `;
             }).join("")}
@@ -1039,7 +1042,7 @@
                 pl.marbles[baseIdx].pos = pl.homeStart;
                 pl.marbles[baseIdx].protected = true;
                 eatAt(pi, pl.homeStart);
-                msg = `🚀 ${pl.name} أخرج كورة من قاعدته إلى المسار.`;
+                msg = `🚀 ${pl.name} أخرج كورة من زاويته إلى المسار.`;
                 turnIdx = rightIdx; sel = 0; hidden = true;
                 renderJackLocal();
               };

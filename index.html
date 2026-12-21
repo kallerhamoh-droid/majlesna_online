@@ -64,17 +64,21 @@
     .bcell { aspect-ratio: 1; border-radius: 12px; border: 1px solid #334155; background: #020617; color: #fff; font-weight: 900; font-size: 16px; cursor: pointer; }
     .bcell.marked { background: linear-gradient(135deg, #10b981, #059669); color: #041d13; border-color: #a7f3d0; }
 
-    .jack-svg-wrap { width: 100%; max-width: 560px; margin: 0 auto; filter: drop-shadow(0 18px 34px rgba(0,0,0,0.8)); }
+    .jack-svg-wrap { width: 100%; max-width: 540px; margin: 0 auto; filter: drop-shadow(0 18px 34px rgba(0,0,0,0.8)); }
     .corner-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; text-align: right; }
     .c-stat { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #020617; border: 1px solid #1e293b; border-radius: 14px; padding: 8px 12px; font-size: 12px; font-weight: 800; }
     .c-stat.active-p { border-color: #fbbf24; background: rgba(245, 158, 11, 0.12); }
     .base-sq { width: 34px; height: 34px; border-radius: 8px; border: 2px solid #fbbf24; background: #0f172a; color: #fde68a; display: grid; place-items: center; font-size: 15px; font-weight: 900; flex-shrink: 0; }
+    .yard-box { background: #020617; border: 1px solid #334155; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .yard-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .yard-balls { display: flex; gap: 6px; align-items: center; }
+    .yard-ball { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #f8fafc; display: inline-grid; place-items: center; font-size: 10px; font-weight: 900; }
+    .yard-ball.empty { background: transparent; border-style: dashed; border-color: #475569; color: #64748b; }
 
     .hand-fan { display: flex; justify-content: center; align-items: flex-end; gap: 6px; flex-wrap: wrap; padding: 6px 4px; }
     .jcard { width: 56px; height: 82px; border-radius: 12px; background: linear-gradient(165deg, #ffffff 0%, #e2e8f0 100%); border: 2px solid #94a3b8; color: #0f172a; display: flex; flex-direction: column; justify-content: space-between; padding: 5px 6px; font-weight: 900; cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease; }
     .jcard.red { color: #dc2626; }
     .jcard.selected { transform: translateY(-10px) scale(1.06); border-color: #f59e0b; box-shadow: 0 8px 18px rgba(245, 158, 11, 0.45); }
-    .jcard.back { background: repeating-linear-gradient(45deg, #7f1d1d, #7f1d1d 6px, #991b1b 6px, #991b1b 12px); border-color: #fca5a5; color: #fde68a; align-items: center; justify-content: center; }
 
     .card-desc-box { background: #020617; border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 14px; padding: 10px 14px; font-size: 13px; color: #fde68a; font-weight: 800; line-height: 1.5; }
     .chosen-pill { background: rgba(16, 185, 129, 0.16); border: 1px solid #10b981; color: #6ee7b7; border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 900; }
@@ -196,10 +200,9 @@
       <h3 style="margin:0;color:#fcd34d;">📜 قوانين الجوكارو</h3>
       <div class="rules-box">
         • <b>التوزيع:</b> أول صكة <b>5 أوراق</b>، ومن بعدها <b>4 أوراق</b>. لكل لاعب <b>4 كور</b> تبدأ في قاعدته.<br>
-        • <b>قفل إنزال الكرات:</b> ممنوع إنزال/زراعة كورة جديدة من الحجر إلا بعد تحريك الكورة اللي نزلتها على القاعدة أول.<br>
-        • <b>حماية القاعدة:</b> الكورة المزروعة عند قاعدتها محمية من الأكل والتعدي، وممنوع تحريكها بـ <b>5</b> أو تبديلها بـ <b>J الأسود</b>.<br>
-        • <b>الفرق (2 ضد 2):</b> في وضع الفرق تُجمع نقاط/نتائج الفريقين تلقائياً.<br>
-        • <b>الآكة (A) و الشايب (K):</b> تزرع كورة (إذا ما عندك كورة واقفة على القاعدة) أو تمشي كورة.
+        • <b>إخراج الكور:</b> تطلع الكورة من خانة القاعدة الخاصة بلونك (بـ A أو K، أو زر إخراج سريع للتجربة/القاعدة).<br>
+        • <b>قفل إنزال الكرات:</b> ممنوع إنزال كورة جديدة من القاعدة إلا بعد تحريك الكورة اللي نزلتها أول.<br>
+        • <b>حماية القاعدة:</b> ممنوع تبديل بالولد الأسود (J) مع كورة داخل قاعدتها، واللعبة بدون جوكر.
       </div>
       <button id="closeJackRulesBtn" class="btn btn-gold" type="button">فهمت 👍</button>
     </div>
@@ -217,7 +220,7 @@
       { id: "haib", icon: "✍️", title: "إنسان حيوان جماد نبات بلاد", desc: "10 جولات، إنهاء فوري للجولة بمجرد تسليم أول لاعب، ومنصة ترتيب الأول والثاني والثالث." },
       { id: "autobees", icon: "🚌", title: "أتوبيس كومبليت", desc: "أكثر من 70 سؤال مفتوح للتفكير والتميز، تحكم القائد، ترتيب بعد كل جولة (10 جولات)، وإعادة." },
       { id: "salfah", icon: "🤫", title: "برا السالفة", desc: "أقسام متجددة، أسئلة بين اللاعبين، تصويت، وتخمين السالفة من 8 خيارات." },
-      { id: "jackaroo", icon: "♟️", title: "جوكارو", desc: "فردي أو فرق (2 ضد 2)، قفل إنزال الكرات حتى تحريك كورة القاعدة، وطاولة 72 خانة." },
+      { id: "jackaroo", icon: "♟️", title: "جوكارو", desc: "طاولة خشبية مثمّنة مطابقة للصورة، إخراج الكور من القواعد مباشرة، فردي أو فرق (2 ضد 2)." },
       { id: "bingo", icon: "🔢", title: "بنقو", desc: "شبكة 5×5 تفاعلية بأرقام عشوائية مع كشف الفوز التلقائي." }
     ];
 
@@ -367,7 +370,7 @@
       if (!card) return "";
       const isRed = card.s === "♥" || card.s === "♦";
       const map = {
-        A: "الآكة (A): تزرع كورة في قاعدتك (بشرط تحريك كورة القاعدة أولاً) أو تمشي كورة خطوة.",
+        A: "الآكة (A): تطلع كورة من قاعدتك (لو ما عندك كورة واقفة على القاعدة) أو تمشي خطوة.",
         "2": "ورقة 2: تمشي كورة خطوتين.",
         "3": "ورقة 3: تمشي كورة 3 خطوات.",
         "4": "ورقة 4: ترجع كورة 4 خطوات للخلف.",
@@ -377,9 +380,9 @@
         "8": "ورقة 8: تمشي كورة 8 خطوات.",
         "9": "ورقة 9: تمشي كورة 9 خطوات.",
         "10": "ورقة 10: تمشيك 10 أو تخلي اللي على يمينك يحرق ورقة.",
-        J: isRed ? "ولد أحمر (J): تمشي كورة 11 خطوة." : "ولد أسود (J): تبدّل كورَتك أنت مع كورة أي لاعب على المسار (غير محمية).",
-        Q: isRed ? "بنت حمراء (Q): تحرق ورقة من اللي على يمينك من اختيارك بدون ما تشوفها." : "بنت سوداء (Q): تمشي كورة 12 خطوة.",
-        K: "الشايب (K): تزرع كورة أو تمشي 13 خطوة وتأكل كل اللي في طريقك."
+        J: isRed ? "ولد أحمر (J): تمشي كورة 11 خطوة." : "ولد أسود (J): تبدّل كورَتك مع كورة أي لاعب على المسار (ممنوع التبديل مع كورة في قاعدتها).",
+        Q: isRed ? "بنت حمراء (Q): تحرق ورقة من اللي على يمينك." : "بنت سوداء (Q): تمشي كورة 12 خطوة.",
+        K: "الشايب (K): تطلع كورة من القاعدة أو تمشي 13 خطوة وتأكل كل اللي في طريقك."
       };
       return map[card.r] || "";
     }
@@ -419,43 +422,87 @@
       document.getElementById(id).classList.add("active");
     };
 
+    // طاولة جوكارو مطابقة للصورة الثانية (لوح مثمن + أذرع X + 4 قواعد واضحة + مركز ورق)
     function renderJackWoodSVG(players, activeGlow = null) {
       const cx = 230, cy = 230;
-      const oct = "142,14 318,14 446,142 446,318 318,446 142,446 14,318 14,142";
-      const trackDots = Array.from({ length: TRACK_LEN }, (_, i) => {
-        const ang = (i / TRACK_LEN) * Math.PI * 2 - Math.PI / 2;
-        return `<circle cx="${(cx + Math.cos(ang) * 184).toFixed(1)}" cy="${(cy + Math.sin(ang) * 184).toFixed(1)}" r="4.2" fill="#180d07" stroke="#c89d66" stroke-width="1"/>`;
-      }).join("");
+      const oct = "138,12 322,12 448,138 448,322 322,448 138,448 12,322 12,138";
       const arms = [
-        { angle: -Math.PI / 2, color: "#3b82f6", label: "ز" },
-        { angle: 0, color: "#e2e8f0", label: "أ" },
-        { angle: Math.PI / 2, color: "#0f172a", label: "س" },
-        { angle: Math.PI, color: "#22c55e", label: "خ" }
+        { angle: -Math.PI / 2, color: "#2563eb", label: "ز", startIdx: 0 },
+        { angle: 0, color: "#f8fafc", label: "أ", startIdx: 18 },
+        { angle: Math.PI / 2, color: "#0f172a", label: "س", startIdx: 36 },
+        { angle: Math.PI, color: "#22c55e", label: "خ", startIdx: 54 }
       ];
-      const straightHomeSVG = arms.map((a) => {
-        const ux = Math.cos(a.angle), uy = Math.sin(a.angle);
+
+      // نقاط المسار المتفرعة على شكل X (أقرب للصورة الثانية)
+      const armDots = arms.map((arm) => {
+        const ux = Math.cos(arm.angle), uy = Math.sin(arm.angle);
         const px = -uy, py = ux;
-        const lane = [0, 1, 2, 3].map((k) => {
-          const d = 76 + k * 18;
-          return `<circle cx="${(cx + ux * d).toFixed(1)}" cy="${(cy + uy * d).toFixed(1)}" r="6.5" fill="${a.color}" stroke="#f8fafc" stroke-width="1.2"/>`;
+        const branchDots = [];
+        for (let step = 1; step <= 7; step++) {
+          const d = 66 + step * 17;
+          const spread = 14 + step * 5.2;
+          const xL = cx + ux * d - px * spread, yL = cy + uy * d - py * spread;
+          const xR = cx + ux * d + px * spread, yR = cy + uy * d + py * spread;
+          branchDots.push(`<circle cx="${xL.toFixed(1)}" cy="${yL.toFixed(1)}" r="6.2" fill="#e6cfa5" stroke="#2c180f" stroke-width="1.2"/>`);
+          branchDots.push(`<circle cx="${xR.toFixed(1)}" cy="${yR.toFixed(1)}" r="6.2" fill="#e6cfa5" stroke="#2c180f" stroke-width="1.2"/>`);
+        }
+        // صف الكور الأربعة لكل لون + أرقام 3 6 9 12
+        const homeBalls = [0, 1, 2, 3].map((k) => {
+          const d = 76 + k * 19;
+          const x = cx + ux * d, y = cy + uy * d;
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.2" fill="${arm.color}" stroke="#f8fafc" stroke-width="1.6"/>`;
         }).join("");
-        const markers = [1, 2, 3, 4].map((k) => {
-          const d = 82 + k * 18;
-          return `<text x="${(cx + ux * d + px * 17).toFixed(1)}" y="${(cy + uy * d + py * 17 + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="800" fill="#e5cfa8">${k * 3}</text>`;
+        const nums = [1, 2, 3, 4].map((k) => {
+          const d = 76 + (k - 1) * 19;
+          const x = cx + ux * d + px * 18, y = cy + uy * d + py * 18;
+          return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#f3e2c2">${k * 3}</text>`;
         }).join("");
-        return lane + markers;
+        return branchDots.join("") + homeBalls + nums;
       }).join("");
+
+      const outerRing = Array.from({ length: TRACK_LEN }, (_, i) => {
+        const ang = (i / TRACK_LEN) * Math.PI * 2 - Math.PI / 2;
+        const r = 198;
+        const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#e6cfa5" opacity="0.72"/>`;
+      }).join("");
+
       const pawns = (players || []).flatMap((p, pi) =>
         (p.marbles || [])
           .filter((m) => m.pos !== null && m.pos !== undefined)
           .map((m, mi) => {
             const ang = ((m.pos % TRACK_LEN) / TRACK_LEN) * Math.PI * 2 - Math.PI / 2;
-            const x = cx + Math.cos(ang) * 184, y = cy + Math.sin(ang) * 184;
+            const x = cx + Math.cos(ang) * 198, y = cy + Math.sin(ang) * 198;
             const glowing = activeGlow && activeGlow.pi === pi && activeGlow.mi === mi;
-            return `<g class="${glowing ? "marble-glow" : ""}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${glowing ? 13 : 10.5}" fill="${p.color}" stroke="${glowing ? "#fef08a" : (m.protected ? "#fbbf24" : "#fff")}" stroke-width="${glowing ? 3.5 : 2}"/><text x="${x.toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="900" fill="${p.color === "#e2e8f0" ? "#0f172a" : "#fff"}">${p.label}</text></g>`;
+            return `<g class="${glowing ? "marble-glow" : ""}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${glowing ? 12.5 : 9.5}" fill="${p.color}" stroke="${glowing ? "#fef08a" : "#fff"}" stroke-width="2.5"/><text x="${x.toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="900" fill="${p.color === "#f8fafc" ? "#0f172a" : "#fff"}">${p.label}</text></g>`;
           })
       ).join("");
-      return `<div class="jack-svg-wrap"><svg viewBox="0 0 460 460" width="100%" height="100%"><defs><radialGradient id="walnut4pBig" cx="45%" cy="35%" r="75%"><stop offset="0%" stop-color="#4e3020"/><stop offset="65%" stop-color="#351e13"/><stop offset="100%" stop-color="#1e1009"/></radialGradient></defs><polygon points="${oct}" fill="url(#walnut4pBig)" stroke="#8b6239" stroke-width="4.5"/><rect x="26" y="204" width="11" height="52" rx="5.5" fill="#d3b48c" opacity="0.9"/><rect x="423" y="204" width="11" height="52" rx="5.5" fill="#d3b48c" opacity="0.9"/>${trackDots}${straightHomeSVG}<polygon points="230,192 268,230 230,268 192,230" fill="#c7ae89" stroke="#3b2214" stroke-width="3.5"/><text x="230" y="234" text-anchor="middle" font-size="11" font-weight="900" fill="#1e1009">72</text>${pawns}</svg></div>`;
+
+      return `
+        <div class="jack-svg-wrap">
+          <svg viewBox="0 0 460 460" width="100%" height="100%">
+            <defs>
+              <radialGradient id="jackBoardGrad" cx="50%" cy="45%" r="72%">
+                <stop offset="0%" stop-color="#4e3121"/>
+                <stop offset="70%" stop-color="#331d13"/>
+                <stop offset="100%" stop-color="#22120b"/>
+              </radialGradient>
+            </defs>
+            <polygon points="${oct}" fill="url(#jackBoardGrad)" stroke="#b68d5c" stroke-width="5"/>
+            <!-- مقابض اللوح العلوية والسفلية -->
+            <rect x="192" y="24" width="76" height="14" rx="7" fill="#efe0c6" opacity="0.92"/>
+            <rect x="192" y="422" width="76" height="14" rx="7" fill="#efe0c6" opacity="0.92"/>
+            ${outerRing}
+            ${armDots}
+            <!-- دائرة الورق في المنتصف -->
+            <circle cx="${cx}" cy="${cy}" r="50" fill="#d9c3a3" stroke="#5a3825" stroke-width="4"/>
+            <rect x="206" y="201" width="32" height="46" rx="4" transform="rotate(-12 222 224)" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+            <rect x="224" y="205" width="32" height="46" rx="4" transform="rotate(14 240 228)" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+            <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="10" font-weight="900" fill="#1e1009">72</text>
+            ${pawns}
+          </svg>
+        </div>
+      `;
     }
 
     let fb = null;
@@ -826,10 +873,10 @@
         const pos = (gs.posMap && gs.posMap[myPlayerId]) || 0, lockedOnBase = Boolean(gs.baseLock && gs.baseLock[myPlayerId]), myTeam = (gs.teams && gs.teams[myPlayerId]) || "فردي", modeLabel = gs.teamMode === "teams" ? `فرق (${myTeam})` : "فردي";
         document.getElementById("focusBadge").textContent = `${modeLabel} | خانة ${pos}/${TRACK_LEN}`;
         const teamTotals = {}; if (gs.teamMode === "teams") Object.entries(players).forEach(([pid, p]) => { const t = (gs.teams && gs.teams[pid]) || "فريق أ"; teamTotals[t] = (teamTotals[t] || 0) + (p.score || 0); });
-        const demoPlayers = [{ name: "أنت", color: "#3b82f6", label: "ز", marbles: [{ pos, protected: lockedOnBase }, { pos: null }, { pos: null }, { pos: null }] }];
-        body.innerHTML = `<div class="center-card">${gs.teamMode === "teams" ? `<div class="row2">${Object.entries(teamTotals).map(([t, sc]) => `<div class="chosen-pill">${t}: ${sc} نقطة</div>`).join("")}</div>` : ""}${renderJackWoodSVG(demoPlayers)}<div class="card-desc-box">${lockedOnBase ? "🔒 كورتك واقفة على القاعدة — حرّكها أولاً قبل إنزال كورة جديدة." : "✅ حرّكت كورة القاعدة — تقدر تنزل كورة جديدة أو تكمل حركة."}</div><div class="row2"><button id="jMove" class="btn btn-emerald" type="button">+3 خطوات (تحريك القاعدة)</button><button id="jDrop" class="btn btn-gold" type="button">🌱 إنزال كورة جديدة</button></div><button id="jRulesOpen" class="btn btn-dark" type="button">📜 القوانين</button></div>`;
+        const demoPlayers = [{ name: "أنت", color: "#2563eb", label: "ز", marbles: [{ pos, protected: lockedOnBase }, { pos: null }, { pos: null }, { pos: null }] }];
+        body.innerHTML = `<div class="center-card">${gs.teamMode === "teams" ? `<div class="row2">${Object.entries(teamTotals).map(([t, sc]) => `<div class="chosen-pill">${t}: ${sc} نقطة</div>`).join("")}</div>` : ""}${renderJackWoodSVG(demoPlayers)}<div class="card-desc-box">${lockedOnBase ? "🔒 كورتك واقفة على القاعدة — حرّكها أولاً قبل إنزال كورة جديدة." : "✅ حرّكت كورة القاعدة — تقدر تطلع كورة جديدة أو تكمل حركة."}</div><div class="row2"><button id="jMove" class="btn btn-emerald" type="button">+3 خطوات (تحريك القاعدة)</button><button id="jDrop" class="btn btn-gold" type="button">🌱 إخراج كورة من القاعدة</button></div><button id="jRulesOpen" class="btn btn-dark" type="button">📜 القوانين</button></div>`;
         document.getElementById("jMove").onclick = async () => { const nextPos = (pos + 3) % TRACK_LEN; await fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState/posMap`), { [myPlayerId]: nextPos }); await fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState/baseLock`), { [myPlayerId]: false }); await fb.update(fb.ref(fb.db, `rooms/${room.code}/players/${myPlayerId}`), { score: myScore + 3 }); };
-        document.getElementById("jDrop").onclick = async () => { if (lockedOnBase) return toast("حرّك الكورة اللي على القاعدة أول!"); await fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState/baseLock`), { [myPlayerId]: true }); toast("تم إنزال كورة جديدة على القاعدة"); };
+        document.getElementById("jDrop").onclick = async () => { if (lockedOnBase) return toast("حرّك الكورة اللي على القاعدة أول!"); await fb.update(fb.ref(fb.db, `rooms/${room.code}/gameState/baseLock`), { [myPlayerId]: true }); toast("تم إخراج كورة جديدة على القاعدة"); };
         document.getElementById("jRulesOpen").onclick = () => document.getElementById("jackRulesModal").classList.add("open");
         return;
       }
@@ -940,23 +987,82 @@
 
       if (gameId === "jackaroo") {
         const suits = ["♠", "♥", "♦", "♣"], ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"], dealHand = (count) => Array.from({ length: count }, () => ({ r: pick(ranks), s: pick(suits) }));
-        const players = [{ name: "الأزرق", team: "فريق أ", color: "#3b82f6", label: "ز", homeStart: 0, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) }, { name: "الأبيض", team: "فريق ب", color: "#e2e8f0", label: "أ", homeStart: 18, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) }, { name: "الأسود", team: "فريق أ", color: "#0f172a", label: "س", homeStart: 36, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) }, { name: "الأخضر", team: "فريق ب", color: "#22c55e", label: "خ", homeStart: 54, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) }];
-        let teamMode = "solo", dealCount = 5, turnIdx = 0, sel = 0, hidden = true, animating = false, activeGlow = null, msg = "أول صكة: 5 أوراق لكل لاعب — 4 كور في القاعدة.";
+        const players = [
+          { name: "الأزرق", team: "فريق أ", color: "#2563eb", label: "ز", homeStart: 0, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) },
+          { name: "الأبيض", team: "فريق ب", color: "#f8fafc", label: "أ", homeStart: 18, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) },
+          { name: "الأسود", team: "فريق أ", color: "#0f172a", label: "س", homeStart: 36, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) },
+          { name: "الأخضر", team: "فريق ب", color: "#22c55e", label: "خ", homeStart: 54, marbles: Array.from({ length: 4 }, () => ({ pos: null, protected: false, eaten: 0 })), hand: dealHand(5) }
+        ];
+        let teamMode = "solo", dealCount = 5, turnIdx = 0, sel = 0, hidden = true, animating = false, activeGlow = null, msg = "أول صكة: 5 أوراق لكل لاعب — طلع الكور من قواعدها مباشرة.";
         const checkRefillHands = () => { if (players.every((p) => p.hand.length === 0)) { dealCount = 4; players.forEach((p) => { p.hand = dealHand(dealCount); }); toast("تم توزيع صكة جديدة (4 أوراق)"); } };
         const eatAt = (attackerIdx, targetPos, eatAllInPath = false, pathList = []) => { const targets = eatAllInPath ? pathList : [targetPos]; let eatenCount = 0; players.forEach((pl, pi) => { if (pi === attackerIdx) return; pl.marbles.forEach((m) => { if (m.pos !== null && targets.includes(m.pos) && !m.protected) { m.pos = null; m.protected = false; m.eaten += 1; eatenCount += 1; } }); }); return eatenCount; };
         const animateMarbleSteps = async (pi, mi, steps) => { animating = true; const marble = players[pi].marbles[mi], dir = steps >= 0 ? 1 : -1, count = Math.abs(steps), path = []; for (let s = 1; s <= count; s++) { marble.pos = (marble.pos + dir + TRACK_LEN) % TRACK_LEN; path.push(marble.pos); activeGlow = { pi, mi }; renderJackLocal(); await sleep(170); } activeGlow = null; animating = false; return path; };
+
+        const renderYardControls = () => `
+          <div class="yard-box">
+            <div style="font-size:12px;font-weight:900;color:#fcd34d;text-align:right;">🎯 قواعد الكور (اضغط "إخراج كورة" من خانة اللاعب مباشرة)</div>
+            ${players.map((pl, pi) => {
+              const inBase = pl.marbles.filter((m) => m.pos === null).length;
+              const hasProtected = pl.marbles.some((m) => m.pos !== null && m.protected);
+              const isTurn = pi === turnIdx;
+              return `
+                <div class="yard-row">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="yard-ball" style="background:${pl.color};color:${pl.color === "#f8fafc" ? "#0f172a" : "#fff"};">${pl.label}</span>
+                    <span style="font-size:12px;font-weight:900;">${pl.name}</span>
+                    <div class="yard-balls">
+                      ${[0,1,2,3].map((k) => `<span class="yard-ball ${k < inBase ? "" : "empty"}" style="${k < inBase ? `background:${pl.color};color:${pl.color === "#f8fafc" ? "#0f172a" : "#fff"};` : ""}">${k < inBase ? "●" : "×"}</span>`).join("")}
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-gold" style="width:auto;padding:6px 12px;font-size:11px;" data-launch="${pi}" ${isTurn && inBase > 0 && !hasProtected && !animating ? "" : "disabled"}>🚀 إخراج كورة</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+
         const renderJackLocal = () => {
           const p = players[turnIdx], rightIdx = (turnIdx + 1) % players.length, hasProtectedBaseMarble = p.marbles.some((m) => m.pos !== null && m.protected);
           document.getElementById("focusBadge").textContent = `${teamMode === "teams" ? "فرق" : "فردي"} | دور: ${p.name}`;
           const teamBar = teamMode === "teams" ? `<div class="row2"><div class="chosen-pill">فريق أ: ${players[0].marbles.reduce((a, m) => a + m.eaten, 0) + players[2].marbles.reduce((a, m) => a + m.eaten, 0)} أكل</div><div class="chosen-pill">فريق ب: ${players[1].marbles.reduce((a, m) => a + m.eaten, 0) + players[3].marbles.reduce((a, m) => a + m.eaten, 0)} أكل</div></div>` : "";
           const statsGrid = `<div class="corner-stats">${players.map((pl, i) => { const inBase = pl.marbles.filter((m) => m.pos === null).length, onTrack = pl.marbles.filter((m) => m.pos !== null).length, eatenSum = pl.marbles.reduce((acc, m) => acc + m.eaten, 0); return `<div class="c-stat ${i === turnIdx ? "active-p" : ""}"><div><span style="color:${pl.color === "#0f172a" ? "#94a3b8" : pl.color};">● ${pl.name}</span><div style="color:#94a3b8;font-size:11px;">مسار: ${onTrack} | أكل: ${eatenSum}</div></div><div class="base-sq">${inBase}</div></div>`; }).join("")}</div>`;
-          if (hidden) { body.innerHTML = `<div class="center-card"><div class="row2"><button id="jkSoloBtn" class="btn ${teamMode === "solo" ? "btn-gold" : "btn-dark"}" type="button">فردي</button><button id="jkTeamsBtn" class="btn ${teamMode === "teams" ? "btn-gold" : "btn-dark"}" type="button">فرق (2 ضد 2)</button></div>${teamBar}${renderJackWoodSVG(players, activeGlow)}${statsGrid}<h2 style="margin:0;color:#fcd34d;">عط الجوال لـ: ${p.name}</h2><button id="jkShowHand" class="btn btn-emerald" type="button">اعرض أوراقك</button><button id="jkRulesH" class="btn btn-dark" type="button">📜 قوانين الجوكارو</button></div>`; document.getElementById("jkSoloBtn").onclick = () => { teamMode = "solo"; renderJackLocal(); }; document.getElementById("jkTeamsBtn").onclick = () => { teamMode = "teams"; renderJackLocal(); }; document.getElementById("jkShowHand").onclick = () => { hidden = false; renderJackLocal(); }; document.getElementById("jkRulesH").onclick = () => document.getElementById("jackRulesModal").classList.add("open"); return; }
+
+          const bindLaunch = () => {
+            body.querySelectorAll("[data-launch]").forEach((btn) => {
+              btn.onclick = () => {
+                const pi = Number(btn.dataset.launch);
+                if (pi !== turnIdx || animating) return;
+                const pl = players[pi];
+                if (pl.marbles.some((m) => m.pos !== null && m.protected)) return toast("حرّك الكورة اللي على القاعدة أول!");
+                const baseIdx = pl.marbles.findIndex((m) => m.pos === null);
+                if (baseIdx < 0) return toast("كل كورك طلعت من القاعدة");
+                pl.marbles[baseIdx].pos = pl.homeStart;
+                pl.marbles[baseIdx].protected = true;
+                eatAt(pi, pl.homeStart);
+                msg = `🚀 ${pl.name} أخرج كورة من قاعدته إلى المسار.`;
+                turnIdx = rightIdx; sel = 0; hidden = true;
+                renderJackLocal();
+              };
+            });
+          };
+
+          if (hidden) {
+            body.innerHTML = `<div class="center-card"><div class="row2"><button id="jkSoloBtn" class="btn ${teamMode === "solo" ? "btn-gold" : "btn-dark"}" type="button">فردي</button><button id="jkTeamsBtn" class="btn ${teamMode === "teams" ? "btn-gold" : "btn-dark"}" type="button">فرق (2 ضد 2)</button></div>${teamBar}${renderJackWoodSVG(players, activeGlow)}${renderYardControls()}${statsGrid}<h2 style="margin:0;color:#fcd34d;">عط الجوال لـ: ${p.name}</h2><button id="jkShowHand" class="btn btn-emerald" type="button">اعرض أوراقك</button><button id="jkRulesH" class="btn btn-dark" type="button">📜 قوانين الجوكارو</button></div>`;
+            document.getElementById("jkSoloBtn").onclick = () => { teamMode = "solo"; renderJackLocal(); };
+            document.getElementById("jkTeamsBtn").onclick = () => { teamMode = "teams"; renderJackLocal(); };
+            document.getElementById("jkShowHand").onclick = () => { hidden = false; renderJackLocal(); };
+            document.getElementById("jkRulesH").onclick = () => document.getElementById("jackRulesModal").classList.add("open");
+            bindLaunch();
+            return;
+          }
+
           const hand = p.hand, selectedCard = hand[sel] || hand[0];
-          body.innerHTML = `<div class="center-card">${teamBar}${renderJackWoodSVG(players, activeGlow)}${statsGrid}<div style="font-size:12px;color:#cbd5e1;font-weight:700;">${msg}</div><div class="hand-fan">${hand.map((c, i) => `<button type="button" class="jcard ${c.s === "♥" || c.s === "♦" ? "red" : ""} ${i === sel ? "selected" : ""}" data-c="${i}"><span>${c.r}</span><span style="align-self:center;font-size:18px;">${c.s}</span><span>${c.r}</span></button>`).join("")}</div><div class="card-desc-box">🃏 ${getJackCardInfo(selectedCard)}</div><div class="row2"><button id="jkPlant" class="btn btn-gold" type="button" ${["A","K"].includes(selectedCard?.r) && !animating && !hasProtectedBaseMarble ? "" : "disabled"}>🌱 زراعة كورة (A / K)</button><button id="jkMoveMe" class="btn btn-emerald" type="button" ${!animating ? "" : "disabled"}>تحريك كورَتي</button></div><button id="jkRules" class="btn btn-dark" type="button">📜 قوانين الجوكارو</button></div>`;
+          body.innerHTML = `<div class="center-card">${teamBar}${renderJackWoodSVG(players, activeGlow)}${renderYardControls()}${statsGrid}<div style="font-size:12px;color:#cbd5e1;font-weight:700;">${msg}</div><div class="hand-fan">${hand.map((c, i) => `<button type="button" class="jcard ${c.s === "♥" || c.s === "♦" ? "red" : ""} ${i === sel ? "selected" : ""}" data-c="${i}"><span>${c.r}</span><span style="align-self:center;font-size:18px;">${c.s}</span><span>${c.r}</span></button>`).join("")}</div><div class="card-desc-box">🃏 ${getJackCardInfo(selectedCard)}</div><div class="row2"><button id="jkPlant" class="btn btn-gold" type="button" ${["A","K"].includes(selectedCard?.r) && !animating && !hasProtectedBaseMarble ? "" : "disabled"}>🌱 زراعة كورة (A / K)</button><button id="jkMoveMe" class="btn btn-emerald" type="button" ${!animating ? "" : "disabled"}>تحريك كورَتي</button></div><button id="jkRules" class="btn btn-dark" type="button">📜 قوانين الجوكارو</button></div>`;
+          bindLaunch();
           body.querySelectorAll("[data-c]").forEach((btn) => { btn.onclick = () => { if (!animating) { sel = Number(btn.dataset.c); renderJackLocal(); } }; });
           document.getElementById("jkRules").onclick = () => document.getElementById("jackRulesModal").classList.add("open");
           document.getElementById("jkPlant").onclick = () => { if (hasProtectedBaseMarble) return toast("حرّك الكورة اللي على القاعدة أول!"); const baseIdx = p.marbles.findIndex((m) => m.pos === null); if (baseIdx < 0) return toast("كل كورك مزروعة"); p.marbles[baseIdx].pos = p.homeStart; p.marbles[baseIdx].protected = true; eatAt(turnIdx, p.homeStart); p.hand.splice(sel, 1); msg = `🌱 ${p.name} زرع كورة في قاعدته.`; turnIdx = rightIdx; sel = 0; hidden = true; checkRefillHands(); renderJackLocal(); };
-          document.getElementById("jkMoveMe").onclick = async () => { if (animating) return; const mIdx = p.marbles.findIndex((m) => m.pos !== null); if (mIdx < 0) return toast("ازرع كورة أولاً"); const r = selectedCard.r; let steps = parseInt(r, 10) || (r === "A" ? 1 : r === "K" ? 13 : r === "Q" ? 12 : 11); if (r === "4") steps = -4; p.marbles[mIdx].protected = false; const path = await animateMarbleSteps(turnIdx, mIdx, steps); const eaten = r === "K" ? eatAt(turnIdx, p.marbles[mIdx].pos, true, path) : eatAt(turnIdx, p.marbles[mIdx].pos, false); p.hand.splice(sel, 1); msg = `${p.name} لعب ${r}${selectedCard.s}${eaten ? ` وأكل ${eaten}!` : ""}`; turnIdx = rightIdx; sel = 0; hidden = true; checkRefillHands(); renderJackLocal(); };
+          document.getElementById("jkMoveMe").onclick = async () => { if (animating) return; const mIdx = p.marbles.findIndex((m) => m.pos !== null); if (mIdx < 0) return toast("ازرع أو أخرج كورة أولاً"); const r = selectedCard.r; let steps = parseInt(r, 10) || (r === "A" ? 1 : r === "K" ? 13 : r === "Q" ? 12 : 11); if (r === "4") steps = -4; p.marbles[mIdx].protected = false; const path = await animateMarbleSteps(turnIdx, mIdx, steps); const eaten = r === "K" ? eatAt(turnIdx, p.marbles[mIdx].pos, true, path) : eatAt(turnIdx, p.marbles[mIdx].pos, false); p.hand.splice(sel, 1); msg = `${p.name} لعب ${r}${selectedCard.s}${eaten ? ` وأكل ${eaten}!` : ""}`; turnIdx = rightIdx; sel = 0; hidden = true; checkRefillHands(); renderJackLocal(); };
         };
         return renderJackLocal();
       }
